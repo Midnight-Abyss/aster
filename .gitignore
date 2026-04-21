@@ -1,0 +1,17 @@
+# Dependencies
+node_modules/
+
+# Extension build output
+dist/
+*.crx
+*.xpi
+
+# Environment
+.env
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
