@@ -1,0 +1,34 @@
+# PhishShield Upgrade Roadmap
+
+## Objective
+Improve local phishing-risk analysis without turning heuristic indicators into definitive verdicts or sending browsing data to a remote service.
+
+## Priority map (each tier ordered easiest → hardest)
+
+### P0 — Correctness and privacy
+1. Preserve local-only analysis and minimal extension permissions. **Existing behavior retained.**
+2. Expand deterministic tests for IP literals, shorteners, redirects, relative URLs and score saturation. **Done; CI passes.**
+3. Keep risk explanations attached to each score and avoid automatic blocking based on one weak signal.
+4. Harden DOM annotation against malformed and dynamically inserted links.
+
+### P1 — URL intelligence
+1. Add a Public Suffix List implementation for registrable-domain comparison.
+2. Improve Unicode/IDN confusable detection and brand-domain boundary handling.
+3. Add robust nested redirect parsing without fetching destinations by default.
+4. Add false-positive fixtures for legitimate brand subdomains and enterprise SSO URLs.
+
+### P2 — Optional intelligence
+1. Add an opt-in, privacy-preserving threat-feed import that stores indicators locally.
+2. Add rule versioning, expiry and provenance.
+3. Add browser compatibility checks for Chromium-based browsers and Firefox where APIs permit.
+
+### P3 — Advanced detection
+1. Add optional on-device statistical classification with transparent feature contributions.
+2. Add local allowlists and per-site policy controls.
+3. Add explainable risk calibration using a versioned, reviewed dataset.
+
+## Non-linear implementation workflow
+Prioritize correctness and false-positive control before new signals. Each rule change must include positive, negative and adversarial URL fixtures and preserve the local-only privacy contract.
+
+## Exit criteria
+No browsing data exfiltration, deterministic scoring, explainable reasons, and measured false-positive behavior.
