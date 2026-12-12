@@ -62,3 +62,8 @@ The score is a heuristic signal, not a verdict that a site is malicious. An indi
 - Browser-internal pages and restricted origins cannot be scanned.
 
 See [SECURITY.md](SECURITY.md) for the threat model and safe-use notes.
+
+
+## Engineering roadmap
+
+See [UPGRADE_ROADMAP.md](UPGRADE_ROADMAP.md) for prioritized gaps, implementation order and release gates.
