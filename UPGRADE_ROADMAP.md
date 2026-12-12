@@ -9,7 +9,7 @@ Improve local phishing-risk analysis without turning heuristic indicators into d
 1. Preserve local-only analysis and minimal extension permissions. **Existing behavior retained.**
 2. Expand deterministic tests for IP literals, shorteners, redirects, relative URLs and score saturation. **Done; CI passes.**
 3. Keep risk explanations attached to each score and avoid automatic blocking based on one weak signal.
-4. Harden DOM annotation against malformed and dynamically inserted links.
+4. Harden DOM annotation against malformed and dynamically inserted links. **Fixed empty-original-title state loss; annotation restoration is covered by deterministic tests.**
 
 ### P1 — URL intelligence
 1. Add a Public Suffix List implementation for registrable-domain comparison.
