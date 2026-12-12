@@ -14,7 +14,7 @@
   "content_scripts": [
     {
       "matches": ["http://*/*", "https://*/*"],
-      "js": ["risk_engine.js", "content_script.js"],
+      "js": ["risk_engine.js", "annotation_state.js", "content_script.js"],
       "css": ["styles.css"],
       "run_at": "document_idle"
     }
