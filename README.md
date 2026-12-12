@@ -1,188 +1,64 @@
-# 🛡️ PhishShield
+# PhishShield
 
-**A lightweight Chrome extension that scans all links on the current page and alerts users about suspicious or potentially phishing links in real time.**
+A Manifest V3 browser extension that locally analyses links on the current page and marks explainable phishing-risk indicators.
 
-## 🔍 Features
+## Current implementation
 
-- **Real-time Link Scanning**: Automatically scans all links on the current webpage
-- **Phishing Detection**: Identifies suspicious domains and patterns:
-  - Detects suspicious TLDs (e.g., `.ru`, `.tk`, etc.)
-  - Flags URL shorteners (bit.ly, tinyurl.com, etc.)
-  - Pattern-based threat detection
-- **Instant Alerts**: Notifies users about dangerous links as they browse
-- **User-Friendly**: Simple, non-intrusive browser extension interface
-- **Lightweight**: Minimal resource consumption
+- Scans HTTP and HTTPS anchors after page load and when the DOM changes.
+- Uses a local heuristic engine; browsing URLs are not sent to a remote service.
+- Detects embedded URL credentials, IP-literal hosts, punycode labels, brand-name impersonation, known shorteners, deep subdomain chains, redirect parameters and selected URL-risk indicators.
+- Marks medium- and high-risk links without blocking navigation.
+- Provides a popup with scan counts and an on/off control.
+- Uses a Manifest V3 service worker and local extension storage.
+- Includes deterministic unit tests for the URL risk engine.
 
-## 🚀 Installation
+## Install locally
 
-### From Chrome Web Store
-*(When published)*
+1. Clone this repository.
+2. Open `chrome://extensions` in Chrome or `edge://extensions` in Edge.
+3. Enable Developer mode.
+4. Select **Load unpacked** and choose the repository directory.
+5. Open a normal HTTP or HTTPS page and select the PhishShield toolbar icon.
 
-### Manual Installation (Developer Mode)
+## Development checks
 
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/M-Inc-lab/phishshield_extention.git
-   cd phishshield_extention
-   ```
+Node.js 20 or newer is recommended. No npm dependencies are required.
 
-2. Open Chrome and navigate to `chrome://extensions/`
-
-3. Enable **Developer mode** (toggle in the top-right corner)
-
-4. Click **Load unpacked** and select the repository folder
-
-5. The extension should now appear in your Chrome toolbar
-
-## 📝 Usage
-
-1. **Browse Normally**: The extension runs automatically on all websites
-2. **Link Detection**: As you visit websites, the extension scans all links
-3. **Alerts**: Suspicious links are highlighted or flagged with warnings
-4. **Safe Browsing**: Hover over links to see if they're flagged as suspicious
-
-## 🔧 How It Works
-
-### Detection Methods
-
-| Method | Target | Example |
-|--------|--------|---------|
-| **Suspicious TLDs** | Domains from high-risk countries | `.ru`, `.ir`, `.tk` |
-| **URL Shorteners** | Shortened URL services | `bit.ly`, `tinyurl.com`, `ow.ly` |
-| **Pattern Matching** | Known phishing patterns | Lookalike domains, suspicious subdomains |
-| **Basic Heuristics** | URL structure analysis | Excessive special characters, obfuscation |
-
-### Architecture
-
-```
-┌─────────────────────────────────────┐
-│   Chrome Extension Manifest         │
-└────────────┬────────────────────────┘
-             │
-    ┌────────┴──────────┐
-    │                   │
-┌───v────┐      ┌──────v──────┐
-│Content │      │ Background  │
-│Script  │      │  Service    │
-└───┬────┘      └──────┬──────┘
-    │                  │
-    └──────┬───────────┘
-           │
-    ┌──────v──────────┐
-    │ Link Scanner &  │
-    │ Pattern Engine  │
-    └─────────────────┘
+```bash
+node --check risk_engine.js
+node --check content_script.js
+node --check background.js
+node --check popup.js
+node --test tests/*.test.js
 ```
 
-## 📦 Project Structure
+GitHub Actions runs the same syntax checks and unit tests on pushes to `main`.
 
-```
-phishshield_extention/
-├── manifest.json          # Extension configuration
-├── popup.html            # Extension popup UI
-├── popup.css             # Popup styling
-├── popup.js              # Popup logic
-├── content_script.js     # Page content scanner
-├── background.js         # Background service worker
-├── icons/                # Extension icons
-│   ├── icon16.png
-│   ├── icon48.png
-│   └── icon128.png
-└── README.md
-```
+## Risk model
 
-## 🛠️ Development
+PhishShield produces a score from 0 to 100 and an explanatory list of indicators:
 
-### Prerequisites
-- Chrome browser
-- Text editor or IDE
+| Score | Label | Behavior |
+|---:|---|---|
+| 0–29 | Low | No visual annotation |
+| 30–59 | Medium | Amber link outline |
+| 60–100 | High | Red link outline |
 
-### Building from Source
+The score is a heuristic signal, not a verdict that a site is malicious. An individual signal—such as a non-HTTPS URL, an unusual TLD or a URL shortener—is not proof of phishing. Users should verify the destination independently before entering credentials or payment details.
 
-1. Install dependencies (if any):
-   ```bash
-   npm install
-   ```
+## Privacy
 
-2. For development testing, use Chrome DevTools (`Ctrl+Shift+I` in extension popup)
+- URL analysis happens locally in the content script.
+- No page URLs, browsing history or link contents are uploaded.
+- The extension does not load remote scripts or threat feeds.
+- Only aggregate scan counts are stored in extension-local storage.
 
-3. Make changes and reload the extension:
-   - Go to `chrome://extensions/`
-   - Click the refresh icon on the PhishShield card
+## Current limitations
 
-### Testing
+- The engine does not use a full Public Suffix List, a continuously updated threat-intelligence feed or machine-learning classification.
+- Brand impersonation checks cover a small, explicit list and can produce false positives.
+- Shortened URLs are identified but not expanded or fetched.
+- The extension annotates links; it does not block navigation or guarantee protection.
+- Browser-internal pages and restricted origins cannot be scanned.
 
-Manual testing recommended:
-- Visit known phishing sites (use caution)
-- Test with shortened URLs
-- Verify alerts appear correctly
-
-## ⚙️ Configuration
-
-### Customizing Detection
-
-Edit `background.js` to modify detection rules:
-
-```javascript
-const SUSPICIOUS_TLDS = ['.ru', '.ir', '.tk', '.xyz'];
-const SHORTENERS = ['bit.ly', 'tinyurl.com', 'ow.ly'];
-const PHISHING_PATTERNS = [/* regex patterns */];
-```
-
-## 🔐 Security Considerations
-
-- **No Data Collection**: Links are scanned locally; no data is sent to external servers
-- **No Tracking**: User browsing history is never logged or transmitted
-- **Open Source**: Code is fully auditable for security
-- **Limited Permissions**: Only accesses the necessary browser APIs
-
-## 📊 Compatibility
-
-| Browser | Status | Version |
-|---------|--------|---------|
-| Chrome | ✅ Supported | 90+ |
-| Edge | ✅ Supported | 90+ |
-| Chromium | ✅ Supported | Latest |
-
-## 🐛 Known Limitations
-
-- Detection is based on pattern matching and heuristics (not 100% accurate)
-- Some legitimate shortened URLs may be flagged
-- Requires manual review for critical links
-- Performance may vary on pages with thousands of links
-
-## 🤝 Contributing
-
-We welcome contributions! To contribute:
-
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/improvement`)
-3. Make your changes
-4. Submit a pull request with a clear description
-
-### Improvement Areas
-- Machine learning-based detection
-- Integration with threat intelligence APIs
-- Enhanced UI/UX
-- Performance optimization
-
-## 📄 License
-
-This project is licensed under the MIT License - see the LICENSE file for details.
-
-## 💬 Support
-
-For issues, questions, or suggestions:
-1. Check existing [GitHub Issues](https://github.com/M-Inc-lab/phishshield_extention/issues)
-2. Create a new issue with detailed description
-3. Include steps to reproduce for bugs
-
-## 🙏 Acknowledgments
-
-- Inspired by browser security research and anti-phishing best practices
-- Built with Chrome Extension APIs
-- Community feedback and contributions
-
----
-
-**Stay safe online. Stay vigilant. Use PhishShield.** 🛡️
+See [SECURITY.md](SECURITY.md) for the threat model and safe-use notes.
