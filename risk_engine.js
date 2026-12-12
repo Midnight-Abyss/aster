@@ -1,0 +1,86 @@
+(function (root, factory) {
+  const api = factory();
+  if (typeof module === "object" && module.exports) module.exports = api;
+  root.PhishShieldRiskEngine = api;
+})(typeof globalThis !== "undefined" ? globalThis : this, function () {
+  const SHORTENERS = new Set([
+    "bit.ly", "tinyurl.com", "t.co", "ow.ly", "is.gd",
+    "buff.ly", "rebrand.ly", "cutt.ly", "shorturl.at"
+  ]);
+  const SUSPICIOUS_TLDS = new Set(["zip", "mov", "top", "click", "work", "country", "gq", "tk"]);
+  const BRANDS = [
+    "google.com", "microsoft.com", "apple.com", "amazon.com",
+    "paypal.com", "facebook.com", "instagram.com", "netflix.com",
+    "bankofamerica.com", "chase.com"
+  ];
+  const REDIRECT_KEYS = new Set(["url", "redirect", "redirect_url", "next", "return", "continue", "target"]);
+
+  function isIpLiteral(host) {
+    const value = host.replace(/^\[|\]$/g, "");
+    if (value.includes(":")) return /^[0-9a-f:]+$/i.test(value);
+    const parts = value.split(".");
+    return parts.length === 4 && parts.every((part) => /^\d{1,3}$/.test(part) && Number(part) <= 255);
+  }
+
+  function isShortener(host) {
+    return SHORTENERS.has(host) || [...SHORTENERS].some((domain) => host.endsWith("." + domain));
+  }
+
+  function hasBrandImpersonation(host) {
+    return BRANDS.some((domain) => {
+      const label = domain.split(".")[0];
+      const official = host === domain || host.endsWith("." + domain);
+      return !official && host.split(".").some((part) => part.includes(label));
+    });
+  }
+
+  function hasExternalRedirect(url) {
+    for (const [key, value] of url.searchParams.entries()) {
+      if (!REDIRECT_KEYS.has(key.toLowerCase())) continue;
+      try {
+        const target = new URL(value, url.origin);
+        if (target.hostname && target.hostname !== url.hostname) return true;
+      } catch (_) {
+        // Malformed redirect parameters are handled by the URL structure signals.
+      }
+    }
+    return false;
+  }
+
+  function analyzeUrl(input, base) {
+    let url;
+    try {
+      url = new URL(input, base);
+    } catch (_) {
+      return null;
+    }
+    if (url.protocol !== "http:" && url.protocol !== "https:") return null;
+
+    const host = url.hostname.toLowerCase().replace(/\.$/, "");
+    const labels = host.split(".");
+    const reasons = [];
+    let score = 0;
+    const add = (points, reason) => {
+      score += points;
+      reasons.push(reason);
+    };
+
+    if (url.username || url.password) add(40, "URL contains embedded credentials");
+    if (isIpLiteral(host)) add(20, "Host is an IP address rather than a domain");
+    if (labels.some((label) => label.startsWith("xn--"))) add(20, "Host contains an internationalised punycode label");
+    if (hasBrandImpersonation(host)) add(30, "Domain contains a protected brand name outside its official domain");
+    if (isShortener(host)) add(15, "URL uses a known link-shortening service");
+    if (labels.length > 4) add(10, "Host has an unusually deep subdomain structure");
+    const tld = labels[labels.length - 1];
+    if (SUSPICIOUS_TLDS.has(tld)) add(5, "Top-level domain is commonly abused; this alone is not proof of phishing");
+    if (hasExternalRedirect(url)) add(10, "URL contains a redirect parameter to another host");
+    if (url.href.length > 220) add(5, "URL is unusually long");
+    if (url.protocol !== "https:") add(3, "Connection does not use HTTPS");
+
+    score = Math.min(100, score);
+    const level = score >= 60 ? "high" : score >= 30 ? "medium" : "low";
+    return { score, level, reasons, hostname: host };
+  }
+
+  return { analyzeUrl };
+});
