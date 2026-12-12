@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PhishShield</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main class="panel">
+    <header>
+      <div class="brand-mark">P</div>
+      <div>
+        <h1>PhishShield</h1>
+        <p>Local link risk inspection</p>
+      </div>
+    </header>
+    <section class="protection">
+      <div>
+        <strong>Page protection</strong>
+        <span id="protection-state">Loading…</span>
+      </div>
+      <label class="switch">
+        <input id="enabled" type="checkbox" checked>
+        <span class="slider"></span>
+      </label>
+    </section>
+    <section class="stats">
+      <div class="stat"><strong id="total">—</strong><span>Links scanned</span></div>
+      <div class="stat"><strong id="suspicious">—</strong><span>Risk indicators</span></div>
+    </section>
+    <div class="breakdown">
+      <span><i class="dot medium"></i> Medium: <b id="medium">0</b></span>
+      <span><i class="dot high"></i> High: <b id="high">0</b></span>
+    </div>
+    <button id="scan" type="button">Scan this page</button>
+    <p id="message" role="status">Links are analysed locally. No browsing URLs are uploaded.</p>
+    <footer>Risk indicators are heuristic, not a verdict.</footer>
+  </main>
+  <script src="popup.js"></script>
+</body>
+</html>
