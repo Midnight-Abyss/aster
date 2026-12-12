@@ -65,6 +65,7 @@ test("invalid and unsupported URLs are ignored", () => {
 });
 
 test("risk score is capped at 100", () => {
-  const result = analyzeUrl("http://user:pass@xn--pple-43d.com:8080/a?next=https%3A%2F%2Fevil.example%2F" + "x".repeat(300));
+  const result = analyzeUrl("http://user:pass@a.b.c.paypal-login.example.zip/continue?next=https%3A%2F%2Fevil.example%2F" + "x".repeat(300));
   assert.equal(result.score, 100);
+  assert.ok(result.score <= 100);
 });
