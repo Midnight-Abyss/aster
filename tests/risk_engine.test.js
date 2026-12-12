@@ -31,3 +31,40 @@ test("official brand subdomain is not flagged as impersonation", () => {
 test("non-web schemes are ignored", () => {
   assert.equal(analyzeUrl("javascript:alert(1)"), null);
 });
+
+test("IPv4 literal hosts receive an explicit risk indicator", () => {
+  const result = analyzeUrl("http://192.0.2.10/login");
+  assert.ok(result.reasons.some((reason) => reason.includes("IP address")));
+});
+
+test("known shorteners are identified without claiming a confirmed phish", () => {
+  const result = analyzeUrl("https://bit.ly/example");
+  assert.ok(result.reasons.some((reason) => reason.includes("link-shortening")));
+  assert.equal(result.level, "low");
+});
+
+test("cross-host redirect parameters are identified", () => {
+  const result = analyzeUrl("https://example.com/continue?next=https%3A%2F%2Fevil.example%2Flogin");
+  assert.ok(result.reasons.some((reason) => reason.includes("redirect parameter")));
+});
+
+test("same-host redirect parameters do not trigger the external redirect signal", () => {
+  const result = analyzeUrl("https://example.com/continue?next=%2Fdashboard");
+  assert.equal(result.reasons.some((reason) => reason.includes("redirect parameter")), false);
+});
+
+test("relative links are resolved against an explicit base URL", () => {
+  const result = analyzeUrl("/account/login", "https://accounts.example.com");
+  assert.equal(result.hostname, "accounts.example.com");
+  assert.equal(result.level, "low");
+});
+
+test("invalid and unsupported URLs are ignored", () => {
+  assert.equal(analyzeUrl("not a URL"), null);
+  assert.equal(analyzeUrl("file:///etc/passwd"), null);
+});
+
+test("risk score is capped at 100", () => {
+  const result = analyzeUrl("http://user:pass@xn--pple-43d.com:8080/a?next=https%3A%2F%2Fevil.example%2F" + "x".repeat(300));
+  assert.equal(result.score, 100);
+});
