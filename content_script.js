@@ -9,10 +9,7 @@
   function clearAnnotations() {
     document.querySelectorAll("a[data-phishshield-risk]").forEach((anchor) => {
       anchor.removeAttribute("data-phishshield-risk");
-      const original = anchor.dataset.phishshieldOriginalTitle || "";
-      if (original) anchor.setAttribute("title", original);
-      else anchor.removeAttribute("title");
-      delete anchor.dataset.phishshieldOriginalTitle;
+      globalThis.PhishShieldAnnotationState?.restoreOriginalTitle(anchor);
     });
   }
 
@@ -31,21 +28,15 @@
       if (!result || result.level === "low") {
         if (anchor.hasAttribute("data-phishshield-risk")) {
           anchor.removeAttribute("data-phishshield-risk");
-          const original = anchor.dataset.phishshieldOriginalTitle || "";
-          if (original) anchor.setAttribute("title", original);
-          else anchor.removeAttribute("title");
-          delete anchor.dataset.phishshieldOriginalTitle;
+          globalThis.PhishShieldAnnotationState?.restoreOriginalTitle(anchor);
         }
         continue;
       }
 
       report.suspicious += 1;
       report[result.level] += 1;
-      if (!anchor.dataset.phishshieldOriginalTitle) {
-        anchor.dataset.phishshieldOriginalTitle = anchor.getAttribute("title") || "";
-      }
+      const originalTitle = globalThis.PhishShieldAnnotationState?.rememberOriginalTitle(anchor) || "";
       anchor.dataset.phishshieldRisk = result.level;
-      const originalTitle = anchor.dataset.phishshieldOriginalTitle;
       const reasons = result.reasons.join("; ");
       anchor.title = `${originalTitle ? originalTitle + " | " : ""}PhishShield: ${result.level} risk (${result.score}/100). ${reasons}`;
     }
