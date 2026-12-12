@@ -1,0 +1,10 @@
+a[data-phishshield-risk="high"] {
+  outline: 2px solid #dc2626 !important;
+  outline-offset: 2px !important;
+  border-radius: 2px;
+}
+a[data-phishshield-risk="medium"] {
+  outline: 2px solid #d97706 !important;
+  outline-offset: 2px !important;
+  border-radius: 2px;
+}
