@@ -1,0 +1,22 @@
+{
+  "manifest_version": 3,
+  "name": "PhishShield",
+  "version": "0.1.0",
+  "description": "Local, explainable phishing-risk indicators for links on the current page.",
+  "permissions": ["storage", "activeTab"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "PhishShield"
+  },
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["risk_engine.js", "content_script.js"],
+      "css": ["styles.css"],
+      "run_at": "document_idle"
+    }
+  ]
+}
