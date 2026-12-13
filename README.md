@@ -1,4 +1,7 @@
-# PhishShield
+# Aster
+
+A local-first browser extension for explainable phishing-risk indicators.
+
 
 A Manifest V3 browser extension that locally analyses links on the current page and marks explainable phishing-risk indicators.
 
