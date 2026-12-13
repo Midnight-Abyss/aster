@@ -34,10 +34,12 @@
     );
     if (officialBrandDomain) return false;
 
-    return BRANDS.some((domain) => {
-      const label = domain.split(".")[0];
-      return host.split(".").some((part) => part.includes(label));
-    });
+    // Match brand tokens, not arbitrary substrings. Substring matching marks
+    // legitimate infrastructure names such as googleusercontent.com as spoofed.
+    const brandTokens = new Set(BRANDS.map((domain) => domain.split(".")[0]));
+    return host.split(".").some((part) =>
+      part.split(/[^a-z0-9]+/).filter(Boolean).some((token) => brandTokens.has(token))
+    );
   }
 
   function hasExternalRedirect(url, depth = 0, visited = new Set()) {
