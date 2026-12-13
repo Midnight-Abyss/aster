@@ -219,6 +219,7 @@
     const response = await fetchImpl(target.href, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
+      redirect: "error",
       body: JSON.stringify({ hostname: normalizedHost })
     });
     if (!response || response.ok !== true || typeof response.json !== "function") {
