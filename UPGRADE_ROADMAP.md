@@ -71,3 +71,10 @@ This slice is committed to `main`. CI and regression-test status are tracked in 
 - **P1 — Domain intelligence:** integrate a maintained Public Suffix List and UTS #39 confusable-skeleton analysis; the current brand-token and mixed-script heuristics are not a full PSL or Unicode security implementation.
 - **P2 — Detection quality:** add versioned, sourced threat indicators, calibration datasets and explainable score evaluation. Do not convert heuristic scores into claims of confirmed phishing.
 - **P3 — Browser operations:** test Chromium/Firefox MV3 compatibility, performance bounds and accessibility. No browsing URL telemetry is required.
+
+
+## Implementation update — 2026-12-14 (Unicode brand-confusable signal)
+
+- Added a bounded local confusable skeleton for a reviewed set of common Cyrillic/Greek homoglyphs and protected brand tokens. Single-script spoof strings such as Cyrillic-lookalike PayPal labels can now trigger an explicit heuristic reason even when the browser has already punycoded the hostname.
+- Official protected-brand domains are excluded from this signal. Tests cover a single-script homoglyph, official-domain negative case, and the no-network analysis contract.
+- This is not a complete UTS #39 confusables implementation, Public Suffix List, or proof of malicious intent. Full IDNA/PSL integration and calibration against a labeled corpus remain open.
