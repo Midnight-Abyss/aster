@@ -91,3 +91,24 @@ test("redirects to the same hostname on a different origin are identified", () =
   const result = analyzeUrl("https://example.com/continue?next=https%3A%2F%2Fexample.com%3A8443%2Flogin");
   assert.ok(result.reasons.some((reason) => reason.includes("redirect parameter")));
 });
+
+
+
+test("same-origin redirect wrappers with nested external targets are identified", () => {
+  const result = analyzeUrl(
+    "https://example.com/wrapper?next=%2Fredirect%3Furl%3Dhttps%253A%252F%252Fevil.example%252Flogin"
+  );
+  assert.ok(result.reasons.some((reason) => reason.includes("redirect parameter")));
+});
+
+test("double-encoded external redirect targets are identified without fetching", () => {
+  const result = analyzeUrl(
+    "https://example.com/continue?next=https%253A%252F%252Fevil.example%252Flogin"
+  );
+  assert.ok(result.reasons.some((reason) => reason.includes("redirect parameter")));
+});
+
+test("IPv6 literal hosts receive an explicit risk indicator", () => {
+  const result = analyzeUrl("https://[2001:db8::10]/login");
+  assert.ok(result.reasons.some((reason) => reason.includes("IP address")));
+});
