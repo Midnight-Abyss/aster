@@ -49,15 +49,24 @@
     "м": "m", "μ": "m", "у": "y", "γ": "y", "ԁ": "d"
   }));
 
+  function normalizeRawHostname(value) {
+    return String(value)
+      .normalize("NFKC")
+      // UTS #46 treats the ideographic/fullwidth dot variants as label separators.
+      .replace(/[\\u3002\\uff0e\\uff61]/g, ".")
+      .replace(/\\.+$/, "")
+      .toLowerCase();
+  }
+
   function rawHostname(input, url) {
-    const match = String(input).match(/^[a-z][a-z0-9+.-]*:\/\/([^/?#]*)/i);
-    if (!match) return url.hostname.toLowerCase();
+    const match = String(input).match(/^[a-z][a-z0-9+.-]*:\\/\\/([^/?#]*)/i);
+    if (!match) return normalizeRawHostname(url.hostname);
     let authority = match[1];
     const at = authority.lastIndexOf("@");
     if (at >= 0) authority = authority.slice(at + 1);
-    if (authority.startsWith("[")) return url.hostname.toLowerCase();
-    authority = authority.replace(/:\d+$/, "").replace(/\.$/, "");
-    return authority.toLowerCase();
+    if (authority.startsWith("[")) return normalizeRawHostname(url.hostname);
+    authority = authority.replace(/:\\d+$/, "");
+    return normalizeRawHostname(authority);
   }
 
   function hasConfusableBrand(input, url, host) {
