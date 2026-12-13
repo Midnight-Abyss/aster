@@ -189,5 +189,60 @@
     return { score, level, reasons, hostname: host };
   }
 
-  return { analyzeUrl };
+  async function lookupRemoteReputation({
+    hostname,
+    endpoint,
+    enabled = false,
+    fetchImpl
+  } = {}) {
+    if (!enabled) return { status: "disabled" };
+    if (typeof hostname !== "string" || !hostname.trim() || /[\\/?#@]/.test(hostname)) {
+      throw new TypeError("A hostname only is required for remote reputation lookup");
+    }
+    const normalizedHost = new URL("https://" + hostname.trim()).hostname.toLowerCase();
+    if (!normalizedHost || normalizedHost.includes(":")) {
+      throw new TypeError("A valid DNS hostname is required");
+    }
+    let target;
+    try {
+      target = new URL(endpoint);
+    } catch (_) {
+      throw new TypeError("A valid HTTPS reputation endpoint is required");
+    }
+    if (target.protocol !== "https:" || target.username || target.password) {
+      throw new TypeError("Remote reputation endpoint must use HTTPS without embedded credentials");
+    }
+    if (typeof fetchImpl !== "function") {
+      throw new TypeError("An explicit fetch implementation is required");
+    }
+
+    const response = await fetchImpl(target.href, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ hostname: normalizedHost })
+    });
+    if (!response || response.ok !== true || typeof response.json !== "function") {
+      throw new Error("Remote reputation provider returned an unsuccessful response");
+    }
+    const result = await response.json();
+    if (
+      !result ||
+      !["clean", "suspicious", "malicious", "unknown"].includes(result.verdict) ||
+      !Number.isFinite(result.confidence) ||
+      result.confidence < 0 ||
+      result.confidence > 1 ||
+      typeof result.source !== "string" ||
+      !result.source.trim()
+    ) {
+      throw new TypeError("Remote reputation response failed schema validation");
+    }
+    return {
+      status: "ok",
+      verdict: result.verdict,
+      confidence: result.confidence,
+      source: result.source.trim().slice(0, 100)
+    };
+  }
+
+  return { analyzeUrl, lookupRemoteReputation };
 });
