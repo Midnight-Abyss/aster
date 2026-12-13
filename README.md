@@ -70,3 +70,8 @@ See [SECURITY.md](SECURITY.md) for the threat model and safe-use notes.
 ## Engineering roadmap
 
 See [UPGRADE_ROADMAP.md](UPGRADE_ROADMAP.md) for prioritized gaps, implementation order and release gates.
+
+
+## Unicode hostname analysis
+
+The local risk engine includes a limited common-homoglyph skeleton for protected-brand impersonation, alongside mixed-script and punycode signals. It does not fetch or resolve URLs. This heuristic is not a full UTS #39 implementation or Public Suffix List, and its score is a triage signal rather than a phishing verdict.
