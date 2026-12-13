@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { analyzeUrl } = require("../risk_engine.js");
+const { analyzeUrl, lookupRemoteReputation } = require("../risk_engine.js");
 
 test("ordinary HTTPS URL receives low risk", () => {
   const result = analyzeUrl("https://docs.example.com/page");
@@ -153,4 +153,52 @@ test("confusable analysis remains local and does not resolve hostnames", () => {
   } finally {
     global.fetch = original;
   }
+});
+
+
+test("remote reputation is disabled by default without invoking a provider", async () => {
+  let called = false;
+  const result = await lookupRemoteReputation({
+    hostname: "example.com",
+    endpoint: "https://reputation.example/api",
+    fetchImpl: async () => { called = true; }
+  });
+  assert.deepEqual(result, { status: "disabled" });
+  assert.equal(called, false);
+});
+
+test("opt-in remote lookup sends only a normalized hostname", async () => {
+  let request;
+  const result = await lookupRemoteReputation({
+    hostname: "Example.COM",
+    endpoint: "https://reputation.example/api",
+    enabled: true,
+    fetchImpl: async (url, options) => {
+      request = { url, options };
+      return {
+        ok: true,
+        json: async () => ({ verdict: "suspicious", confidence: 0.8, source: "feed-a" })
+      };
+    }
+  });
+  assert.deepEqual(JSON.parse(request.options.body), { hostname: "example.com" });
+  assert.equal(request.options.method, "POST");
+  assert.deepEqual(result, {
+    status: "ok", verdict: "suspicious", confidence: 0.8, source: "feed-a"
+  });
+});
+
+test("remote reputation rejects insecure endpoints and malformed provider responses", async () => {
+  const fetchImpl = async () => ({
+    ok: true,
+    json: async () => ({ verdict: "malicious", confidence: 4, source: "feed-a" })
+  });
+  await assert.rejects(lookupRemoteReputation({
+    hostname: "example.com", endpoint: "http://reputation.example/api",
+    enabled: true, fetchImpl
+  }), /HTTPS/);
+  await assert.rejects(lookupRemoteReputation({
+    hostname: "example.com", endpoint: "https://reputation.example/api",
+    enabled: true, fetchImpl
+  }), /schema validation/);
 });
