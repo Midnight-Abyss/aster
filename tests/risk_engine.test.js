@@ -85,3 +85,9 @@ test("official Apple ID subdomain is not flagged as brand impersonation", () => 
   const result = analyzeUrl("https://appleid.apple.com/auth/authorize");
   assert.equal(result.reasons.some((reason) => reason.includes("protected brand")), false);
 });
+
+
+test("redirects to the same hostname on a different origin are identified", () => {
+  const result = analyzeUrl("https://example.com/continue?next=https%3A%2F%2Fexample.com%3A8443%2Flogin");
+  assert.ok(result.reasons.some((reason) => reason.includes("redirect parameter")));
+});
