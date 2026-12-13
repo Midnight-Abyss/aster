@@ -69,3 +69,19 @@ test("risk score is capped at 100", () => {
   assert.equal(result.score, 100);
   assert.ok(result.score <= 100);
 });
+
+
+test("Microsoft Entra sign-in host is not flagged as brand impersonation", () => {
+  const result = analyzeUrl("https://login.microsoftonline.com/common/oauth2/v2.0/authorize");
+  assert.equal(result.reasons.some((reason) => reason.includes("protected brand")), false);
+});
+
+test("legitimate enterprise SSO host is not flagged as brand impersonation", () => {
+  const result = analyzeUrl("https://sso.acme.co.uk/login");
+  assert.equal(result.reasons.some((reason) => reason.includes("protected brand")), false);
+});
+
+test("official Apple ID subdomain is not flagged as brand impersonation", () => {
+  const result = analyzeUrl("https://appleid.apple.com/auth/authorize");
+  assert.equal(result.reasons.some((reason) => reason.includes("protected brand")), false);
+});
