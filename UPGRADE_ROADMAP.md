@@ -88,3 +88,12 @@ A project-specific alternatives matrix and prioritized, non-linear implementatio
 ## Cloud experiment implementation — 2026-12-14
 
 - Added an opt-in remote reputation contract that sends a normalized hostname only over HTTPS. It is disabled by default, validates provider responses, and never transmits paths, query strings or page content.
+
+
+
+## Implementation update — 2026-12-14 (IDNA separator normalization)
+
+- Raw URL authorities are normalized with NFKC and the three IDNA dot-separator variants (U+3002, U+FF0E, U+FF61) are canonicalized before brand-confusable token analysis.
+- Added positive fixtures proving that Unicode separators cannot hide a confusable protected-brand label, plus a negative fixture preserving legitimate official-brand subdomains.
+- This is a targeted normalization improvement, not a complete UTS #39 confusable-skeleton implementation or Public Suffix List integration.
+- Validation: Aster CI passed on commit `7508300e`.
