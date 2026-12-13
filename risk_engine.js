@@ -40,14 +40,47 @@
     });
   }
 
-  function hasExternalRedirect(url) {
+  function hasExternalRedirect(url, depth = 0, visited = new Set()) {
+    if (depth >= 4 || visited.has(url.href)) return false;
+    visited.add(url.href);
+
     for (const [key, value] of url.searchParams.entries()) {
       if (!REDIRECT_KEYS.has(key.toLowerCase())) continue;
-      try {
-        const target = new URL(value, url.origin);
-        if (target.hostname && target.origin !== url.origin) return true;
-      } catch (_) {
-        // Malformed redirect parameters are handled by the URL structure signals.
+
+      // Inspect the original value and up to two decoding layers. This catches
+      // same-origin redirect wrappers without fetching or opening destinations.
+      const candidates = [value];
+      let decoded = value;
+      for (let layer = 0; layer < 2; layer += 1) {
+        try {
+          const next = decodeURIComponent(decoded);
+          if (next === decoded) break;
+          candidates.push(next);
+          decoded = next;
+        } catch (_) {
+          break;
+        }
+      }
+
+      for (const candidate of candidates) {
+        try {
+          const target = new URL(candidate, url.origin);
+          if (
+            target.hostname &&
+            (target.protocol === "http:" || target.protocol === "https:") &&
+            target.origin !== url.origin
+          ) {
+            return true;
+          }
+          if (
+            target.origin === url.origin &&
+            hasExternalRedirect(target, depth + 1, visited)
+          ) {
+            return true;
+          }
+        } catch (_) {
+          // Malformed redirect parameters are handled by the URL structure signals.
+        }
       }
     }
     return false;
