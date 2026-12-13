@@ -72,6 +72,9 @@
     };
 
     if (url.username || url.password) add(40, "URL contains embedded credentials");
+    if (url.port && !["80", "443"].includes(url.port)) {
+      add(5, "URL uses a non-standard web service port");
+    }
     if (isIpLiteral(host)) add(20, "Host is an IP address rather than a domain");
     if (labels.some((label) => label.startsWith("xn--"))) add(20, "Host contains an internationalised punycode label");
     if (hasBrandImpersonation(host)) add(30, "Domain contains a protected brand name outside its official domain");
