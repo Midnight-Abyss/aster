@@ -63,3 +63,11 @@ This slice is committed to `main`. CI and regression-test status are tracked in 
 - Added a deterministic mixed-script hostname signal for raw Unicode authorities containing a mixture of Latin, Greek or Cyrillic characters.
 - The analyzer inspects the original authority before browser URL parsing converts internationalized labels to punycode; it does not fetch or resolve the host.
 - Single-script IDNs continue to receive the existing punycode signal. This is a heuristic signal, not a Unicode confusables database or full PSL implementation.
+
+
+## Remaining release phases — 2026-12-14
+
+- **P0 — URL parsing:** retain local-only analysis and expand regression fixtures for IDNA edge cases, Unicode normalization, nested redirects and malformed authorities.
+- **P1 — Domain intelligence:** integrate a maintained Public Suffix List and UTS #39 confusable-skeleton analysis; the current brand-token and mixed-script heuristics are not a full PSL or Unicode security implementation.
+- **P2 — Detection quality:** add versioned, sourced threat indicators, calibration datasets and explainable score evaluation. Do not convert heuristic scores into claims of confirmed phishing.
+- **P3 — Browser operations:** test Chromium/Firefox MV3 compatibility, performance bounds and accessibility. No browsing URL telemetry is required.
