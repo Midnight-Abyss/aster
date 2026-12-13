@@ -56,3 +56,10 @@ This slice is committed to `main`. CI and regression-test status are tracked in 
 - Legitimate infrastructure hostnames such as `googleusercontent.com` no longer trigger the protected-brand signal solely because a label contains a brand string.
 - Explicit impersonation patterns such as `paypal-login.example` remain detectable.
 - Added positive and negative regression fixtures. The engine remains heuristic and local-only; this is not a full Public Suffix List implementation.
+
+
+## Implementation update — 2026-12-13 (mixed-script IDN signal)
+
+- Added a deterministic mixed-script hostname signal for raw Unicode authorities containing a mixture of Latin, Greek or Cyrillic characters.
+- The analyzer inspects the original authority before browser URL parsing converts internationalized labels to punycode; it does not fetch or resolve the host.
+- Single-script IDNs continue to receive the existing punycode signal. This is a heuristic signal, not a Unicode confusables database or full PSL implementation.
