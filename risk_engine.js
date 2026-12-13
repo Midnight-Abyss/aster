@@ -42,6 +42,38 @@
     );
   }
 
+  const CONFUSABLES = new Map(Object.entries({
+    "а": "a", "α": "a", "е": "e", "ε": "e", "о": "o", "ο": "o",
+    "р": "p", "ρ": "p", "с": "c", "ϲ": "c", "х": "x", "χ": "x",
+    "і": "i", "ι": "i", "ј": "j", "κ": "k", "ν": "v", "τ": "t",
+    "м": "m", "μ": "m", "у": "y", "γ": "y", "ԁ": "d"
+  }));
+
+  function rawHostname(input, url) {
+    const match = String(input).match(/^[a-z][a-z0-9+.-]*:\/\/([^/?#]*)/i);
+    if (!match) return url.hostname.toLowerCase();
+    let authority = match[1];
+    const at = authority.lastIndexOf("@");
+    if (at >= 0) authority = authority.slice(at + 1);
+    if (authority.startsWith("[")) return url.hostname.toLowerCase();
+    authority = authority.replace(/:\d+$/, "").replace(/\.$/, "");
+    return authority.toLowerCase();
+  }
+
+  function hasConfusableBrand(input, url, host) {
+    if (BRANDS.some((domain) => host === domain || host.endsWith("." + domain))) {
+      return false;
+    }
+    const raw = rawHostname(input, url).normalize("NFKC");
+    const skeleton = [...raw].map((character) =>
+      CONFUSABLES.get(character) || character
+    ).join("");
+    const tokens = BRANDS.map((domain) => domain.split(".")[0]);
+    return tokens.some((brand) =>
+      skeleton.split(/[^a-z0-9]+/).some((token) => token === brand)
+    );
+  }
+
   function hasMixedScriptUnicodeHost(input, url) {
     // Browser URL parsing converts Unicode labels to ASCII punycode. Inspect
     // the original absolute URL authority before that conversion occurs.
@@ -139,6 +171,9 @@
     if (labels.some((label) => label.startsWith("xn--"))) add(20, "Host contains an internationalised punycode label");
     if (hasMixedScriptUnicodeHost(input, url)) {
       add(25, "Unicode hostname mixes Latin, Greek or Cyrillic scripts");
+    }
+    if (hasConfusableBrand(input, url, host)) {
+      add(30, "Unicode hostname contains a common confusable form of a protected brand");
     }
     if (hasBrandImpersonation(host)) add(30, "Domain contains a protected brand name outside its official domain");
     if (isShortener(host)) add(15, "URL uses a known link-shortening service");
