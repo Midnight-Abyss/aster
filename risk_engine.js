@@ -42,6 +42,31 @@
     );
   }
 
+  function hasMixedScriptUnicodeHost(input, url) {
+    // Browser URL parsing converts Unicode labels to ASCII punycode. Inspect
+    // the original absolute URL authority before that conversion occurs.
+    const match = String(input).match(/^[a-z][a-z0-9+.-]*:\/\/([^/?#]*)/i);
+    let authority = match ? match[1] : url.hostname;
+    const at = authority.lastIndexOf("@");
+    if (at >= 0) authority = authority.slice(at + 1);
+    if (authority.startsWith("[")) return false;
+    authority = authority.replace(/:\d+$/, "");
+    if (!/[^\x00-\x7f]/.test(authority)) return false;
+
+    const scripts = new Set();
+    for (const character of authority) {
+      const code = character.codePointAt(0);
+      if ((code >= 0x0041 && code <= 0x024f) || (code >= 0x1e00 && code <= 0x1eff)) {
+        scripts.add("latin");
+      } else if ((code >= 0x0370 && code <= 0x03ff) || (code >= 0x1f00 && code <= 0x1fff)) {
+        scripts.add("greek");
+      } else if ((code >= 0x0400 && code <= 0x052f) || (code >= 0x2de0 && code <= 0x2dff) || (code >= 0xa640 && code <= 0xa69f)) {
+        scripts.add("cyrillic");
+      }
+    }
+    return scripts.size > 1;
+  }
+
   function hasExternalRedirect(url, depth = 0, visited = new Set()) {
     if (depth >= 4 || visited.has(url.href)) return false;
     visited.add(url.href);
@@ -112,6 +137,9 @@
     }
     if (isIpLiteral(host)) add(20, "Host is an IP address rather than a domain");
     if (labels.some((label) => label.startsWith("xn--"))) add(20, "Host contains an internationalised punycode label");
+    if (hasMixedScriptUnicodeHost(input, url)) {
+      add(25, "Unicode hostname mixes Latin, Greek or Cyrillic scripts");
+    }
     if (hasBrandImpersonation(host)) add(30, "Domain contains a protected brand name outside its official domain");
     if (isShortener(host)) add(15, "URL uses a known link-shortening service");
     if (labels.length > 4) add(10, "Host has an unusually deep subdomain structure");
