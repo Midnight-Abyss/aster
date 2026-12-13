@@ -9,7 +9,7 @@
   ]);
   const SUSPICIOUS_TLDS = new Set(["zip", "mov", "top", "click", "work", "country", "gq", "tk"]);
   const BRANDS = [
-    "google.com", "microsoft.com", "apple.com", "amazon.com",
+    "google.com", "microsoft.com", "microsoftonline.com", "apple.com", "amazon.com",
     "paypal.com", "facebook.com", "instagram.com", "netflix.com",
     "bankofamerica.com", "chase.com"
   ];
