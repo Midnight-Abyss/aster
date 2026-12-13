@@ -1,4 +1,4 @@
-name: PhishShield CI
+name: Aster | Phishing Protection CI
 
 on:
   push:
