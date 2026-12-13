@@ -27,10 +27,16 @@
   }
 
   function hasBrandImpersonation(host) {
+    // An official domain for any protected brand must not be flagged merely
+    // because its hostname also contains another protected brand's label.
+    const officialBrandDomain = BRANDS.some(
+      (domain) => host === domain || host.endsWith("." + domain)
+    );
+    if (officialBrandDomain) return false;
+
     return BRANDS.some((domain) => {
       const label = domain.split(".")[0];
-      const official = host === domain || host.endsWith("." + domain);
-      return !official && host.split(".").some((part) => part.includes(label));
+      return host.split(".").some((part) => part.includes(label));
     });
   }
 
