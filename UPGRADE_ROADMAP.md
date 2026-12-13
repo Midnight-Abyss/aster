@@ -78,3 +78,8 @@ This slice is committed to `main`. CI and regression-test status are tracked in 
 - Added a bounded local confusable skeleton for a reviewed set of common Cyrillic/Greek homoglyphs and protected brand tokens. Single-script spoof strings such as Cyrillic-lookalike PayPal labels can now trigger an explicit heuristic reason even when the browser has already punycoded the hostname.
 - Official protected-brand domains are excluded from this signal. Tests cover a single-script homoglyph, official-domain negative case, and the no-network analysis contract.
 - This is not a complete UTS #39 confusables implementation, Public Suffix List, or proof of malicious intent. Full IDNA/PSL integration and calibration against a labeled corpus remain open.
+
+
+## Cloud experimentation plan — 2026-12-14
+
+A project-specific alternatives matrix and prioritized, non-linear implementation path is maintained in [docs/EXPERIMENTAL_ALTERNATIVES.md](docs/EXPERIMENTAL_ALTERNATIVES.md). The plan separates low-risk local contract work, opt-in cloud prototypes, and production-only validation. No paid AWS resources or external provider accounts were provisioned as part of this planning commit. Local/offline behavior remains the baseline; provider migrations require parity tests and explicit operational approval.
