@@ -32,3 +32,11 @@ Prioritize correctness and false-positive control before new signals. Each rule 
 
 ## Exit criteria
 No browsing data exfiltration, deterministic scoring, explainable reasons, and measured false-positive behavior.
+
+
+## Implementation update — 2026-12-13
+
+### Redirect-origin analysis
+- Compare full URL origins rather than hostnames when evaluating redirect parameters, so protocol and port changes on the same hostname are not missed.
+
+This slice is committed to `main`. CI and regression-test status are tracked in the implementation batch report; unresolved higher-priority roadmap items remain open.
