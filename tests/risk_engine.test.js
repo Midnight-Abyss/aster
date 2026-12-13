@@ -118,6 +118,16 @@ test("double-encoded external redirect targets are identified without fetching",
   assert.ok(result.reasons.some((reason) => reason.includes("redirect parameter")));
 });
 
+test("mixed-script Unicode hostnames receive an explicit risk indicator", () => {
+  const result = analyzeUrl("https://раypal.example/login");
+  assert.ok(result.reasons.some((reason) => reason.includes("mixes Latin, Greek or Cyrillic")));
+});
+
+test("single-script internationalized hostnames retain the punycode indicator", () => {
+  const result = analyzeUrl("https://пример.рф/");
+  assert.ok(result.reasons.some((reason) => reason.includes("punycode")));
+});
+
 test("IPv6 literal hosts receive an explicit risk indicator", () => {
   const result = analyzeUrl("https://[2001:db8::10]/login");
   assert.ok(result.reasons.some((reason) => reason.includes("IP address")));
