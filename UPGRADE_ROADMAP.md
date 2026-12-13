@@ -48,3 +48,11 @@ This slice is committed to `main`. CI and regression-test status are tracked in 
 - Destination analysis remains local: no redirect destination is fetched or opened.
 - Added regression fixtures for nested same-origin wrappers, double-encoded external destinations and IPv6 literal hosts.
 - Validation: syntax checks and the URL risk-engine unit suite passed in CI.
+
+
+## Implementation update — 2026-12-13 (brand-token false-positive control)
+
+- Brand impersonation detection now matches complete hyphen-delimited brand tokens rather than arbitrary substrings.
+- Legitimate infrastructure hostnames such as `googleusercontent.com` no longer trigger the protected-brand signal solely because a label contains a brand string.
+- Explicit impersonation patterns such as `paypal-login.example` remain detectable.
+- Added positive and negative regression fixtures. The engine remains heuristic and local-only; this is not a full Public Suffix List implementation.
