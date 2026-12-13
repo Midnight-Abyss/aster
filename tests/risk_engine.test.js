@@ -132,3 +132,25 @@ test("IPv6 literal hosts receive an explicit risk indicator", () => {
   const result = analyzeUrl("https://[2001:db8::10]/login");
   assert.ok(result.reasons.some((reason) => reason.includes("IP address")));
 });
+
+
+test("single-script Cyrillic homoglyphs resembling a protected brand are flagged", () => {
+  const result = analyzeUrl("https://раураl-login.example/account");
+  assert.ok(result.reasons.some((reason) => reason.includes("confusable form")));
+});
+
+test("official protected-brand domains are not flagged as Unicode confusables", () => {
+  const result = analyzeUrl("https://paypal.com/login");
+  assert.equal(result.reasons.some((reason) => reason.includes("confusable form")), false);
+});
+
+test("confusable analysis remains local and does not resolve hostnames", () => {
+  const original = global.fetch;
+  global.fetch = () => { throw new Error("network access is forbidden in URL analysis"); };
+  try {
+    const result = analyzeUrl("https://раураl.example/login");
+    assert.ok(result.reasons.some((reason) => reason.includes("confusable form")));
+  } finally {
+    global.fetch = original;
+  }
+});
