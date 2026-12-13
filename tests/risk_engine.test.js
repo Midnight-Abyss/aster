@@ -183,6 +183,7 @@ test("opt-in remote lookup sends only a normalized hostname", async () => {
   });
   assert.deepEqual(JSON.parse(request.options.body), { hostname: "example.com" });
   assert.equal(request.options.method, "POST");
+  assert.equal(request.options.redirect, "error");
   assert.deepEqual(result, {
     status: "ok", verdict: "suspicious", confidence: 0.8, source: "feed-a"
   });
