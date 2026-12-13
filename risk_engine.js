@@ -45,7 +45,7 @@
       if (!REDIRECT_KEYS.has(key.toLowerCase())) continue;
       try {
         const target = new URL(value, url.origin);
-        if (target.hostname && target.hostname !== url.hostname) return true;
+        if (target.hostname && target.origin !== url.origin) return true;
       } catch (_) {
         // Malformed redirect parameters are handled by the URL structure signals.
       }
