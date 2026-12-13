@@ -40,3 +40,11 @@ No browsing data exfiltration, deterministic scoring, explainable reasons, and m
 - Compare full URL origins rather than hostnames when evaluating redirect parameters, so protocol and port changes on the same hostname are not missed.
 
 This slice is committed to `main`. CI and regression-test status are tracked in the implementation batch report; unresolved higher-priority roadmap items remain open.
+
+
+## Implementation update — 2026-12-13 (nested redirect analysis)
+
+- Redirect analysis now follows same-origin redirect wrappers recursively to a bounded depth and inspects up to two decoding layers for nested external destinations.
+- Destination analysis remains local: no redirect destination is fetched or opened.
+- Added regression fixtures for nested same-origin wrappers, double-encoded external destinations and IPv6 literal hosts.
+- Validation: syntax checks and the URL risk-engine unit suite passed in CI.
