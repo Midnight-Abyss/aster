@@ -203,3 +203,22 @@ test("remote reputation rejects insecure endpoints and malformed provider respon
     enabled: true, fetchImpl
   }), /schema validation/);
 });
+
+
+test("Unicode IDNA dot separators do not hide a confusable protected brand", () => {
+  for (const separator of ["\\u3002", "\\uff0e", "\\uff61"]) {
+    const result = analyzeUrl(`https://раураl${separator}example/`);
+    assert.ok(
+      result.reasons.some((reason) => reason.includes("confusable form of a protected brand")),
+      `expected confusable brand signal for separator U+${separator.codePointAt(0).toString(16)}`
+    );
+  }
+});
+
+test("Unicode IDNA dot separators preserve official brand-domain recognition", () => {
+  const result = analyzeUrl("https://accounts\\u3002paypal.com/signin");
+  assert.equal(
+    result.reasons.some((reason) => reason.includes("protected brand")),
+    false
+  );
+});
