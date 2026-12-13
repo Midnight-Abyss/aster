@@ -15,7 +15,7 @@ Improve local phishing-risk analysis without turning heuristic indicators into d
 1. Add a Public Suffix List implementation for registrable-domain comparison.
 2. Improve Unicode/IDN confusable detection and brand-domain boundary handling.
 3. Add robust nested redirect parsing without fetching destinations by default.
-4. Add false-positive fixtures for legitimate brand subdomains and enterprise SSO URLs.
+4. Add false-positive fixtures for legitimate brand subdomains and enterprise SSO URLs. **Added Microsoft Entra, Apple ID and enterprise SSO regression fixtures; Microsoft’s microsoftonline.com identity domain is recognized as an official brand domain.**
 
 ### P2 — Optional intelligence
 1. Add an opt-in, privacy-preserving threat-feed import that stores indicators locally.
