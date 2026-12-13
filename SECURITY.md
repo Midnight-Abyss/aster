@@ -14,7 +14,7 @@ PhishShield is a local heuristic link annotator, not a reputation service or a g
 ## Known limitations
 
 - The brand list is intentionally small and can miss impersonation attempts or flag legitimate domains.
-- Domain parsing does not yet use the complete Public Suffix List.
+- Domain parsing does not yet use the complete Public Suffix List. Raw hostname analysis normalizes common IDNA dot separators, but it is not a full UTS #39 confusable-skeleton or IDNA conformance implementation.
 - Shorteners are flagged but never expanded.
 - Heuristic scoring is not a substitute for browser isolation, endpoint protection, DNS filtering or user verification.
 
