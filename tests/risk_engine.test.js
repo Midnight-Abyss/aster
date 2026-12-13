@@ -28,6 +28,16 @@ test("official brand subdomain is not flagged as impersonation", () => {
   assert.equal(result.reasons.some((reason) => reason.includes("protected brand")), false);
 });
 
+test("brand-like infrastructure substrings are not treated as impersonation", () => {
+  const result = analyzeUrl("https://www.googleusercontent.com/path");
+  assert.equal(result.reasons.some((reason) => reason.includes("protected brand")), false);
+});
+
+test("hyphen-delimited brand tokens remain detectable", () => {
+  const result = analyzeUrl("https://paypal-login.example/");
+  assert.ok(result.reasons.some((reason) => reason.includes("protected brand")));
+});
+
 test("non-web schemes are ignored", () => {
   assert.equal(analyzeUrl("javascript:alert(1)"), null);
 });
