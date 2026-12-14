@@ -97,3 +97,11 @@ A project-specific alternatives matrix and prioritized, non-linear implementatio
 - Added positive fixtures proving that Unicode separators cannot hide a confusable protected-brand label, plus a negative fixture preserving legitimate official-brand subdomains.
 - This is a targeted normalization improvement, not a complete UTS #39 confusable-skeleton implementation or Public Suffix List integration.
 - Validation: Aster CI passed on commit `7508300e`.
+
+
+## Implementation update — 2026-12-14 (remote reputation hostname boundary)
+
+- The opt-in reputation adapter now rejects IP literals, host:port inputs, single-label hosts and malformed DNS labels before invoking the injected network transport.
+- Added regression coverage proving rejected inputs never call the provider transport.
+- The feature remains disabled by default and still transmits only the normalized hostname when explicitly enabled. Provider endpoint trust/allowlisting and remote-provider privacy review remain separate release gates.
+- Validation: CI run pending for commit `3ede7c221ec95e7447598ddbba4a88bcfe96b2d7`.
