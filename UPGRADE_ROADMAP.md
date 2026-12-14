@@ -114,3 +114,8 @@ A project-specific alternatives matrix and prioritized, non-linear implementatio
 - Regression tests cover absent trust configuration, origin mismatch, malformed provider responses and rejected hostname inputs.
 - Validation: Aster CI passed on commit `cf13da856a041a9fe0eac85052f84ed4714f3f4a` (run 49345758467).
 - This protects the adapter boundary; the provider origin/key management and privacy review for any real deployment remain operator/release gates. The adapter remains opt-in and transmits only the normalized hostname.
+
+## Implementation update — 2026-12-14 (DNS root-dot canonicalization)
+
+- Fixed the remote reputation hostname canonicalizer to strip a literal DNS root dot. The prior over-escaped regular expression did not match the trailing dot, so fully qualified names could be forwarded in a non-canonical form.
+- Added a regression test proving `Example.COM.` is sent to the explicitly trusted provider as `example.com`. No DNS resolution or network trust expansion is introduced.
