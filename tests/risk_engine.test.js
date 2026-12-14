@@ -267,3 +267,22 @@ test("remote reputation rejects IP literals, ports and non-FQDN hosts before net
   }
   assert.equal(called, false);
 });
+
+test("remote reputation canonicalizes a DNS root-dot hostname", async () => {
+  let requestBody;
+  const result = await lookupRemoteReputation({
+    hostname: "Example.COM.",
+    endpoint: "https://reputation.example/api",
+    enabled: true,
+    trustedEndpointOrigins: ["https://reputation.example"],
+    fetchImpl: async (_url, options) => {
+      requestBody = JSON.parse(options.body);
+      return {
+        ok: true,
+        json: async () => ({ verdict: "clean", confidence: 0.99, source: "test-feed" })
+      };
+    }
+  });
+  assert.deepEqual(requestBody, { hostname: "example.com" });
+  assert.equal(result.status, "ok");
+});
