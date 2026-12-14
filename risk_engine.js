@@ -202,7 +202,8 @@
     hostname,
     endpoint,
     enabled = false,
-    fetchImpl
+    fetchImpl,
+    trustedEndpointOrigins = []
   } = {}) {
     if (!enabled) return { status: "disabled" };
     if (typeof hostname !== "string" || !hostname.trim() || /[\\/?#@]/.test(hostname)) {
@@ -232,6 +233,14 @@
     if (target.protocol !== "https:" || target.username || target.password) {
       throw new TypeError("Remote reputation endpoint must use HTTPS without embedded credentials");
     }
+    if (
+      isIpLiteral(target.hostname) ||
+      target.hostname.split(".").length < 2 ||
+      !Array.isArray(trustedEndpointOrigins) ||
+      !trustedEndpointOrigins.includes(target.origin)
+    ) {
+      throw new TypeError("Remote reputation endpoint origin is not explicitly trusted");
+    }
     if (typeof fetchImpl !== "function") {
       throw new TypeError("An explicit fetch implementation is required");
     }
@@ -240,6 +249,7 @@
       method: "POST",
       headers: { "Content-Type": "application/json" },
       redirect: "error",
+      signal: AbortSignal.timeout(5000),
       body: JSON.stringify({ hostname: normalizedHost })
     });
     if (!response || response.ok !== true || typeof response.json !== "function") {
