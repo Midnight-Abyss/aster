@@ -222,3 +222,20 @@ test("Unicode IDNA dot separators preserve official brand-domain recognition", (
     false
   );
 });
+
+test("remote reputation rejects IP literals, ports and non-FQDN hosts before network access", async () => {
+  let called = false;
+  const fetchImpl = async () => { called = true; };
+  for (const hostname of ["127.0.0.1", "192.0.2.10", "example.com:443", "localhost", "bad..example.com"]) {
+    await assert.rejects(
+      lookupRemoteReputation({
+        hostname,
+        endpoint: "https://reputation.example/api",
+        enabled: true,
+        fetchImpl
+      }),
+      /hostname|DNS/i
+    );
+  }
+  assert.equal(called, false);
+});
