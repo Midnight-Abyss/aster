@@ -208,8 +208,19 @@
     if (typeof hostname !== "string" || !hostname.trim() || /[\\/?#@]/.test(hostname)) {
       throw new TypeError("A hostname only is required for remote reputation lookup");
     }
-    const normalizedHost = new URL("https://" + hostname.trim()).hostname.toLowerCase();
-    if (!normalizedHost || normalizedHost.includes(":")) {
+    const rawHostname = hostname.trim();
+    if (/[\\/?#@:\\s]/.test(rawHostname)) {
+      throw new TypeError("A hostname without ports or URL components is required");
+    }
+    const normalizedHost = new URL("https://" + rawHostname).hostname.toLowerCase().replace(/\\.$/, "");
+    const labels = normalizedHost.split(".");
+    if (
+      !normalizedHost ||
+      normalizedHost.includes(":") ||
+      isIpLiteral(normalizedHost) ||
+      labels.length < 2 ||
+      labels.some((label) => !/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(label))
+    ) {
       throw new TypeError("A valid DNS hostname is required");
     }
     let target;
