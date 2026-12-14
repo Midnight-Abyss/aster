@@ -173,6 +173,7 @@ test("opt-in remote lookup sends only a normalized hostname", async () => {
     hostname: "Example.COM",
     endpoint: "https://reputation.example/api",
     enabled: true,
+    trustedEndpointOrigins: ["https://reputation.example"],
     fetchImpl: async (url, options) => {
       request = { url, options };
       return {
@@ -200,7 +201,7 @@ test("remote reputation rejects insecure endpoints and malformed provider respon
   }), /HTTPS/);
   await assert.rejects(lookupRemoteReputation({
     hostname: "example.com", endpoint: "https://reputation.example/api",
-    enabled: true, fetchImpl
+    enabled: true, trustedEndpointOrigins: ["https://reputation.example"], fetchImpl
   }), /schema validation/);
 });
 
@@ -223,6 +224,32 @@ test("Unicode IDNA dot separators preserve official brand-domain recognition", (
   );
 });
 
+test("remote reputation requires an explicit trusted endpoint origin", async () => {
+  let called = false;
+  const fetchImpl = async () => { called = true; };
+  await assert.rejects(
+    lookupRemoteReputation({
+      hostname: "example.com",
+      endpoint: "https://reputation.example/api",
+      enabled: true,
+      fetchImpl
+    }),
+    /explicitly trusted/
+  );
+  await assert.rejects(
+    lookupRemoteReputation({
+      hostname: "example.com",
+      endpoint: "https://other.example/api",
+      enabled: true,
+      trustedEndpointOrigins: ["https://reputation.example"],
+      fetchImpl
+    }),
+    /explicitly trusted/
+  );
+  assert.equal(called, false);
+});
+
+
 test("remote reputation rejects IP literals, ports and non-FQDN hosts before network access", async () => {
   let called = false;
   const fetchImpl = async () => { called = true; };
@@ -232,6 +259,7 @@ test("remote reputation rejects IP literals, ports and non-FQDN hosts before net
         hostname,
         endpoint: "https://reputation.example/api",
         enabled: true,
+        trustedEndpointOrigins: ["https://reputation.example"],
         fetchImpl
       }),
       /hostname|DNS/i
