@@ -213,7 +213,7 @@
     if (/[\\/?#@:\\s]/.test(rawHostname)) {
       throw new TypeError("A hostname without ports or URL components is required");
     }
-    const normalizedHost = new URL("https://" + rawHostname).hostname.toLowerCase().replace(/\\.$/, "");
+    const normalizedHost = new URL("https://" + rawHostname).hostname.toLowerCase().replace(/\.$/, "");
     const labels = normalizedHost.split(".");
     if (
       !normalizedHost ||
