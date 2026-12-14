@@ -105,3 +105,12 @@ A project-specific alternatives matrix and prioritized, non-linear implementatio
 - Added regression coverage proving rejected inputs never call the provider transport.
 - The feature remains disabled by default and still transmits only the normalized hostname when explicitly enabled. Provider endpoint trust/allowlisting and remote-provider privacy review remain separate release gates.
 - Validation: CI run pending for commit `3ede7c221ec95e7447598ddbba4a88bcfe96b2d7`.
+
+
+## Implementation update — 2026-12-14 (remote reputation endpoint trust)
+
+- Remote reputation lookup now requires the exact HTTPS origin to appear in an explicit trusted-origin list; arbitrary HTTPS endpoints are rejected before transport invocation.
+- IP-literal and single-label provider hosts are rejected, redirects remain disabled, and the request has a five-second timeout.
+- Regression tests cover absent trust configuration, origin mismatch, malformed provider responses and rejected hostname inputs.
+- Validation: Aster CI passed on commit `cf13da856a041a9fe0eac85052f84ed4714f3f4a` (run 49345758467).
+- This protects the adapter boundary; the provider origin/key management and privacy review for any real deployment remain operator/release gates. The adapter remains opt-in and transmits only the normalized hostname.
