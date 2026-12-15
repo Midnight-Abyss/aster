@@ -78,6 +78,11 @@
 
   const observer = new MutationObserver(scheduleScan);
   if (document.documentElement) {
-    observer.observe(document.documentElement, { childList: true, subtree: true });
+    observer.observe(document.documentElement, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["href"]
+    });
   }
 })();
