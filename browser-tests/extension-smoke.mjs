@@ -42,12 +42,17 @@ try {
   const page = await context.newPage();
   await page.goto(pageUrl);
   await page.waitForFunction(() => document.querySelectorAll("a").length === 2);
+  await page.waitForFunction(() =>
+    document.querySelectorAll('a[data-phishshield-risk]').length > 0
+  );
 
   const popup = await context.newPage();
   await popup.goto(`chrome-extension://${extensionId}/popup.html`);
-  await popup.waitForFunction(() => document.querySelector("#total")?.textContent === "2", {
-    timeout: 10000
-  });
+  await popup.waitForFunction(
+    () => document.querySelector("#total")?.textContent === "2",
+    undefined,
+    { timeout: 10000 }
+  );
 
   assert.equal(await popup.locator("#total").textContent(), "2");
   assert.equal(await popup.locator("#protection-state").textContent(), "Active");
