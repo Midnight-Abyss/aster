@@ -35,7 +35,14 @@ test("content script caps per-page analysis at 5,000 links and reports truncatio
       runtime: { onMessage: { addListener(fn) { messageListener = fn; } }, sendMessage(_message, callback) { callback?.(); }, lastError: null },
       storage: { local: { get: () => new Promise(() => {}) }, onChanged: { addListener() {} } }
     },
-    document: { baseURI: "https://example.test/", documentElement: {}, querySelectorAll(selector) { return selector === "a[href]" ? anchors : []; } },
+    document: {
+      baseURI: "https://example.test/",
+      documentElement: {},
+      createTreeWalker() {
+        let index = 0;
+        return { nextNode() { return anchors[index++] ?? null; } };
+      }
+    },
     PhishShieldRiskEngine: { analyzeUrl() { analyzed += 1; return { level: "low", score: 0, reasons: [] }; } },
     MutationObserver: class { observe() {} },
     setTimeout() { return 1; },
@@ -47,4 +54,39 @@ test("content script caps per-page analysis at 5,000 links and reports truncatio
   assert.equal(analyzed, 5000);
   assert.equal(scanResponse.total, 5000);
   assert.equal(scanResponse.truncated, true);
+});
+
+test("content script bounds DOM traversal even when anchors are sparse", () => {
+  const source = fs.readFileSync(path.join(__dirname, "..", "content_script.js"), "utf8");
+  const nodes = Array.from({ length: 120000 }, () => ({
+    tagName: "DIV",
+    hasAttribute() { return false; }
+  }));
+  let visited = 0;
+  let messageListener;
+  let scanResponse;
+  const context = {
+    chrome: {
+      runtime: { onMessage: { addListener(fn) { messageListener = fn; } }, sendMessage(_message, callback) { callback?.(); }, lastError: null },
+      storage: { local: { get: () => new Promise(() => {}) }, onChanged: { addListener() {} } }
+    },
+    document: {
+      baseURI: "https://example.test/",
+      documentElement: {},
+      createTreeWalker() {
+        let index = 0;
+        return { nextNode() { visited += 1; return nodes[index++] ?? null; } };
+      }
+    },
+    MutationObserver: class { observe() {} },
+    setTimeout() { return 1; },
+    clearTimeout() {}
+  };
+  context.globalThis = context;
+  vm.runInNewContext(source, context, { filename: "content_script.js" });
+  messageListener({ type: "PHISHSHIELD_SCAN_NOW" }, {}, (report) => { scanResponse = report; });
+
+  assert.equal(scanResponse.total, 0);
+  assert.equal(scanResponse.truncated, true);
+  assert.equal(visited, 100001);
 });
