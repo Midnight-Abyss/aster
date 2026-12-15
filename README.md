@@ -1,9 +1,8 @@
-# Aster
+# Aster (PhishShield)
 
-A local-first browser extension for explainable phishing-risk indicators.
+A local-first Manifest V3 browser extension for explainable phishing-risk indicators.
 
-
-A Manifest V3 browser extension that locally analyses links on the current page and marks explainable phishing-risk indicators.
+PhishShield is the browser-facing product implemented in this repository. A Manifest V3 browser extension that locally analyses links on the current page and marks explainable phishing-risk indicators.
 
 ## Current implementation
 
@@ -62,6 +61,8 @@ The score is a heuristic signal, not a verdict that a site is malicious. An indi
 - Brand impersonation checks cover a small, explicit list and can produce false positives.
 - Shortened URLs are identified but not expanded or fetched.
 - The extension annotates links; it does not block navigation or guarantee protection.
+- Each scan is bounded to 100,000 visited DOM elements and 5,000 analyzed links; a truncated report means some links were not inspected.
+- Reputation lookup is opt-in and disabled by default. When enabled, only a normalized hostname is sent to an explicitly trusted HTTPS origin; paths, query strings and page content are not sent.
 - Browser-internal pages and restricted origins cannot be scanned.
 
 See [SECURITY.md](SECURITY.md) for the threat model and safe-use notes.
