@@ -155,6 +155,8 @@
   }
 
   function analyzeUrl(input, base) {
+    // Bound untrusted href parsing before URL construction and redirect analysis.
+    if (typeof input !== "string" || input.length > 16384) return null;
     let url;
     try {
       url = new URL(input, base);
