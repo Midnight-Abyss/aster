@@ -21,6 +21,9 @@
     if (!enabled) {
       clearAnnotations();
       lastReport = { total: 0, suspicious: 0, medium: 0, high: 0, truncated: false };
+      chrome.runtime.sendMessage({ type: "PHISHSHIELD_REPORT_SCAN", report: lastReport }, () => {
+        void chrome.runtime.lastError;
+      });
       return lastReport;
     }
 
