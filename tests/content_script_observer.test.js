@@ -26,7 +26,14 @@ test("content script observes href changes as well as inserted links", async () 
 });
 test("content script caps per-page analysis at 5,000 links and reports truncation", () => {
   const source = fs.readFileSync(path.join(__dirname, "..", "content_script.js"), "utf8");
-  const anchors = Array.from({ length: 5003 }, () => ({ href: "https://example.test/", dataset: {}, removeAttribute() {}, title: "" }));
+  const anchors = Array.from({ length: 5003 }, () => ({
+    tagName: "A",
+    href: "https://example.test/",
+    dataset: {},
+    hasAttribute(name) { return name === "href"; },
+    removeAttribute() {},
+    title: ""
+  }));
   let messageListener;
   let analyzed = 0;
   let scanResponse;
