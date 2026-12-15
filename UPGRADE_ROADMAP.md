@@ -190,3 +190,12 @@ A project-specific alternatives matrix and prioritized, non-linear implementatio
 - Previous PhishShield annotations are cleared before each bounded pass so links outside the current first-5,000 window do not retain stale risk markers after DOM reordering.
 - Added regressions for the scan ceiling, truncation reporting and persistence of the truncation indicator.
 - Boundary: `querySelectorAll` still creates a static NodeList for matching anchors, and mutation-observer scheduling remains debounce-based. This caps analysis work, not the browser's DOM-query allocation or all page-level CPU/memory costs.
+
+
+## Implementation update — 2026-12-15 (bounded DOM traversal)
+
+- Replaced `querySelectorAll` full-document anchor materialization with an incremental `TreeWalker` traversal capped at 100,000 DOM elements and 5,000 analyzed links per scan.
+- Truncation is reported when either budget prevents complete traversal. The scan no longer allocates an array containing every anchor in an arbitrarily large document.
+- Annotation cleanup now tracks only anchors annotated by the previous bounded scan, limiting cleanup work to at most the bounded finding set instead of querying the entire document again.
+- Added a sparse-anchor regression proving DOM traversal stops at the node budget and marks the report truncated.
+- This bounds visited DOM elements and retained annotations, not browser-engine costs for DOM mutation delivery or the CPU cost of an individual URL analysis.
