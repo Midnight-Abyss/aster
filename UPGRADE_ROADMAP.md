@@ -135,3 +135,11 @@ A project-specific alternatives matrix and prioritized, non-linear implementatio
 - The adapter now rejects response objects without a readable byte stream rather than falling back to an unbounded body read.
 - Updated provider mocks to exercise the streaming interface, including oversized-body rejection.
 - Boundary: a browser/runtime may allocate an individual stream chunk before application code can inspect its size; the adapter prevents accumulation of an oversized complete response. Provider authenticity and reputation accuracy remain independent release gates.
+
+
+## Implementation update — 2026-12-15 (remote reputation stream chunk bound)
+
+- The 16 KiB remote reputation response reader now also caps the number of stream chunks at 4,096, preventing an endless stream of zero-byte chunks from consuming unbounded CPU while staying under the byte limit.
+- Read, chunk-count, byte-count and invalid-chunk failures cancel the response reader before releasing its lock.
+- Added a regression using an endless zero-byte stream and verified deterministic cancellation at the configured bound.
+- This complements the response byte limit; it does not establish provider authenticity or reputation verdict accuracy.
