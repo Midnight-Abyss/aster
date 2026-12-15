@@ -321,3 +321,35 @@ test("remote reputation rejects oversized provider response bodies before JSON p
     /16 KiB limit/
   );
 });
+
+
+test("remote reputation reader cancels an endless zero-byte chunk stream", async () => {
+  let cancelled = false;
+  let reads = 0;
+  const result = await lookupRemoteReputation({
+    hostname: "example.com",
+    endpoint: "https://reputation.example/api/check",
+    enabled: true,
+    trustedEndpointOrigins: ["https://reputation.example"],
+    fetchImpl: async () => ({
+      ok: true,
+      body: {
+        getReader() {
+          return {
+            async read() {
+              reads += 1;
+              return { done: false, value: new Uint8Array(0) };
+            },
+            async cancel() { cancelled = true; },
+            releaseLock() {}
+          };
+        }
+      }
+    })
+  }).then(() => null, error => error);
+
+  assert.ok(result instanceof Error);
+  assert.match(result.message, /chunk-count limit/);
+  assert.equal(reads, 4097);
+  assert.equal(cancelled, true);
+});
