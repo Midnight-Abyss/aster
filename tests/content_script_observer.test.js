@@ -97,3 +97,31 @@ test("content script bounds DOM traversal even when anchors are sparse", () => {
   assert.equal(scanResponse.truncated, true);
   assert.equal(visited, 100001);
 });
+
+test("content script coalesces continuous mutations without postponing the scan", () => {
+  const source = fs.readFileSync(path.join(__dirname, "..", "content_script.js"), "utf8");
+  let observerCallback;
+  const timers = [];
+  let scans = 0;
+  const context = {
+    chrome: {
+      runtime: { onMessage: { addListener() {} }, sendMessage(message, callback) { if (message.type === "PHISHSHIELD_REPORT_SCAN") scans += 1; callback?.(); }, lastError: null },
+      storage: { local: { get: async () => ({ enabled: true }) }, onChanged: { addListener() {} } }
+    },
+    document: { baseURI: "https://example.test/", documentElement: {}, createTreeWalker() { return { nextNode() { return null; } }; } },
+    MutationObserver: class { constructor(callback) { observerCallback = callback; } observe() {} },
+    setTimeout(callback, delay) { const timer = { callback, delay, cleared: false }; timers.push(timer); return timers.length; },
+    clearTimeout(id) { if (timers[id - 1]) timers[id - 1].cleared = true; }
+  };
+  context.globalThis = context;
+  vm.runInNewContext(source, context, { filename: "content_script.js" });
+  return Promise.resolve().then(() => {
+    observerCallback();
+    observerCallback();
+    observerCallback();
+    const pending = timers.filter((timer) => !timer.cleared && timer.delay === 250);
+    assert.equal(pending.length, 1);
+    pending[0].callback();
+    assert.equal(scans, 2); // initial scan plus one coalesced mutation scan
+  });
+});
