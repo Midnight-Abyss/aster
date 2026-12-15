@@ -167,3 +167,10 @@ A project-specific alternatives matrix and prioritized, non-linear implementatio
 - Stored reports enforce consistent relationships: suspicious cannot exceed total; medium cannot exceed suspicious; high cannot exceed the remaining suspicious count after medium.
 - Added isolated background-worker tests for malformed numeric input and inconsistent category totals.
 - This validates extension-internal messages and storage data shape; it does not authenticate a compromised content script or establish the truth of a scan result.
+
+
+## Validation update — 2026-12-15 (oversized reputation response chunk)
+
+- Added a regression that supplies one response chunk larger than the 16 KiB body ceiling and verifies the reader rejects it after the first read, cancels the stream, and does not request another chunk.
+- The retained response data remains bounded by the configured ceiling and chunk-count limit.
+- Limitation: the Fetch stream implementation allocates/delivers an individual chunk before application code can inspect its byte length. This guard prevents retaining or concatenating that oversized chunk, but cannot prevent the upstream stream source from allocating it before delivery.
