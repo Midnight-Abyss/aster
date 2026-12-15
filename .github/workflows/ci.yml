@@ -25,3 +25,17 @@ jobs:
           node --check popup.js
       - name: Unit tests
         run: node --test tests/*.test.js
+
+  chromium-extension-integration:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install pinned browser test dependency
+        run: npm install --no-save --no-audit --no-fund playwright@1.57.0
+      - name: Install Chromium and system dependencies
+        run: npx playwright install --with-deps chromium
+      - name: Run real Chromium extension lifecycle smoke
+        run: xvfb-run -a node browser-tests/extension-smoke.mjs
