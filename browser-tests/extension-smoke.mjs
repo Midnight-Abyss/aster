@@ -46,6 +46,14 @@ try {
     document.querySelectorAll('a[data-phishshield-risk]').length > 0
   );
 
+  // A second ordinary tab verifies that the extension's content scripts each
+  // maintain their own annotation state while sharing the global pause switch.
+  const secondPage = await context.newPage();
+  await secondPage.goto(pageUrl);
+  await secondPage.waitForFunction(() =>
+    document.querySelectorAll('a[data-phishshield-risk]').length > 0
+  );
+
   const popup = await context.newPage();
   await popup.goto(`chrome-extension://${extensionId}/popup.html`);
   await popup.waitForFunction(
@@ -61,11 +69,13 @@ try {
   await popup.waitForFunction(
     () => document.querySelector("#protection-state")?.textContent === "Paused"
   );
-  await page.waitForFunction(() =>
-    [...document.querySelectorAll("a")].every((anchor) =>
-      !anchor.hasAttribute("data-phishshield-risk")
-    )
-  );
+  for (const tab of [page, secondPage]) {
+    await tab.waitForFunction(() =>
+      [...document.querySelectorAll("a")].every((anchor) =>
+        !anchor.hasAttribute("data-phishshield-risk")
+      )
+    );
+  }
   assert.equal(await popup.locator("#total").textContent(), "0");
 
   console.log("Chromium extension smoke passed: MV3 worker, content scan, popup report, disable/annotation cleanup.");
