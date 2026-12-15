@@ -143,3 +143,12 @@ A project-specific alternatives matrix and prioritized, non-linear implementatio
 - Read, chunk-count, byte-count and invalid-chunk failures cancel the response reader before releasing its lock.
 - Added a regression using an endless zero-byte stream and verified deterministic cancellation at the configured bound.
 - This complements the response byte limit; it does not establish provider authenticity or reputation verdict accuracy.
+
+
+
+## Implementation update — 2026-12-15 (dynamic link target changes)
+
+- The content-script mutation observer now watches anchor `href` attribute changes in addition to inserted/removed DOM nodes. This closes a coverage gap for single-page applications that retarget an existing anchor without replacing its element.
+- Attribute observation is filtered to `href`, so PhishShield's own title and risk-marker updates do not trigger observer feedback loops.
+- Added a Node-based regression test that executes the content script with a controlled browser-API harness and verifies the observer configuration.
+- This does not add URL telemetry or network access; scanning remains local. Very large pages and high-frequency DOM mutation performance still require dedicated browser profiling.
