@@ -159,3 +159,11 @@ A project-specific alternatives matrix and prioritized, non-linear implementatio
 - Added a separate presence marker so restoration can reproduce the original DOM attribute state exactly.
 - Kept backward compatibility with annotations created before the presence marker existed.
 - Added regression coverage for absent, empty, non-empty, repeated, and legacy annotation states.
+
+
+## Implementation update — 2026-12-15 (scan report input validation)
+
+- The extension background worker now accepts scan counters only as non-negative safe integers. Invalid, non-finite, negative, fractional, string and unsafe-integer values normalize to zero.
+- Stored reports enforce consistent relationships: suspicious cannot exceed total; medium cannot exceed suspicious; high cannot exceed the remaining suspicious count after medium.
+- Added isolated background-worker tests for malformed numeric input and inconsistent category totals.
+- This validates extension-internal messages and storage data shape; it does not authenticate a compromised content script or establish the truth of a scan result.
