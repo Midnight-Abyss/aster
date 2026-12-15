@@ -8,7 +8,7 @@
 - Optional remote reputation lookup is disabled unless explicitly enabled and constrained to a configured trusted HTTPS origin.
 - A Node VM integration harness now exercises the actual risk engine, annotation state, content script and background report handler together. It verifies local-only analysis, annotation, bounded report persistence and annotation/report clearing when the extension is disabled.
 - That integrated test exposed and fixed a stale popup-report issue: disabling the extension now publishes a zeroed scan report to background storage.
-- Real Chromium Manifest V3 integration now loads the unpacked extension, scans local fixture pages in two tabs, verifies popup report rendering, and checks that disabling protection clears DOM annotations in both tabs. Chromium integration CI run `49654331642` passed alongside the Node unit-test job.
+- Real Chromium Manifest V3 integration now loads the unpacked extension, scans local fixture pages in two tabs, verifies popup report rendering, and checks that disabling protection clears DOM annotations in both tabs. Chromium integration CI run `49654331642` passed alongside the Node unit-test job. The smoke harness now also opens a second fixture tab and verifies annotation cleanup in both tabs; exact-head CI run `49658620891` passed both Chromium integration and Node unit tests.
 - Assessed source revision: `179ac0aed32e59ff33425a3ffd14b5be3375df04`.
 
 ## Remaining Tier 4 gates
