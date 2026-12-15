@@ -1,0 +1,70 @@
+import assert from "node:assert/strict";
+import { createServer } from "node:http";
+import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { chromium } from "playwright";
+
+const extensionPath = resolve(fileURLToPath(new URL("../", import.meta.url)));
+const server = createServer((_request, response) => {
+  response.writeHead(200, { "content-type": "text/html; charset=utf-8" });
+  response.end(`<!doctype html>
+    <html><head><title>PhishShield browser lab</title></head>
+    <body>
+      <a href="https://example.org/">ordinary link</a>
+      <a href="https://bit.ly/security-lab-fixture">shortened link fixture</a>
+    </body></html>`);
+});
+
+await new Promise((resolveListen, reject) => {
+  server.once("error", reject);
+  server.listen(0, "127.0.0.1", resolveListen);
+});
+
+let context;
+try {
+  const address = server.address();
+  assert.ok(address && typeof address === "object");
+  const pageUrl = `http://127.0.0.1:${address.port}/`;
+
+  context = await chromium.launchPersistentContext("", {
+    headless: false,
+    args: [
+      "--no-sandbox",
+      `--disable-extensions-except=${extensionPath}`,
+      `--load-extension=${extensionPath}`
+    ]
+  });
+
+  const worker = context.serviceWorkers()[0] ?? await context.waitForEvent("serviceworker");
+  const extensionId = new URL(worker.url()).host;
+  assert.ok(extensionId, "Manifest V3 service worker must start");
+
+  const page = await context.newPage();
+  await page.goto(pageUrl);
+  await page.waitForFunction(() => document.querySelectorAll("a").length === 2);
+
+  const popup = await context.newPage();
+  await popup.goto(`chrome-extension://${extensionId}/popup.html`);
+  await popup.waitForFunction(() => document.querySelector("#total")?.textContent === "2", {
+    timeout: 10000
+  });
+
+  assert.equal(await popup.locator("#total").textContent(), "2");
+  assert.equal(await popup.locator("#protection-state").textContent(), "Active");
+
+  await popup.locator("#enabled").uncheck();
+  await popup.waitForFunction(
+    () => document.querySelector("#protection-state")?.textContent === "Paused"
+  );
+  await page.waitForFunction(() =>
+    [...document.querySelectorAll("a")].every((anchor) =>
+      !anchor.hasAttribute("data-phishshield-risk")
+    )
+  );
+  assert.equal(await popup.locator("#total").textContent(), "0");
+
+  console.log("Chromium extension smoke passed: MV3 worker, content scan, popup report, disable/annotation cleanup.");
+} finally {
+  if (context) await context.close();
+  await new Promise((resolveClose) => server.close(resolveClose));
+}
