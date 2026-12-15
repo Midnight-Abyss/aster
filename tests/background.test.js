@@ -74,3 +74,22 @@ test("background scan reports enforce consistent bounded category totals", async
     { total: 0, suspicious: 0, medium: 0, high: 0 }
   );
 });
+
+test("background scan reports preserve only an explicit truncation boolean", async () => {
+  const source = fs.readFileSync(path.join(__dirname, "..", "background.js"), "utf8");
+  let listener;
+  const stored = {};
+  const context = {
+    chrome: {
+      runtime: { onInstalled: { addListener() {} }, onMessage: { addListener(fn) { listener = fn; } } },
+      storage: { local: { get: async (defaults) => ({ ...defaults }), set: async (values) => Object.assign(stored, values) } }
+    },
+    Date
+  };
+  context.globalThis = context;
+  vm.runInNewContext(source, context, { filename: "background.js" });
+  listener({ type: "PHISHSHIELD_REPORT_SCAN", report: { total: 5000, suspicious: 0, medium: 0, high: 0, truncated: true } }, {}, () => {});
+  await Promise.resolve();
+  await Promise.resolve();
+  assert.equal(stored.lastReport.truncated, true);
+});
