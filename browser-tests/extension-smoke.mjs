@@ -57,7 +57,7 @@ try {
   assert.equal(await popup.locator("#total").textContent(), "2");
   assert.equal(await popup.locator("#protection-state").textContent(), "Active");
 
-  await popup.locator("#enabled").uncheck();
+  await popup.locator("label.switch").click();
   await popup.waitForFunction(
     () => document.querySelector("#protection-state")?.textContent === "Paused"
   );
