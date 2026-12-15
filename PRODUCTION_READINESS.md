@@ -8,13 +8,13 @@
 - Optional remote reputation lookup is disabled unless explicitly enabled and constrained to a configured trusted HTTPS origin.
 - A Node VM integration harness now exercises the actual risk engine, annotation state, content script and background report handler together. It verifies local-only analysis, annotation, bounded report persistence and annotation/report clearing when the extension is disabled.
 - That integrated test exposed and fixed a stale popup-report issue: disabling the extension now publishes a zeroed scan report to background storage.
-- Exact-head CI run `49648799430` passed syntax checks and all Node tests.
-- Assessed source revision: `baf655e17f91aa4e4090c30a1bf7faa42ea6f85c`.
+- Real Chromium Manifest V3 integration now loads the unpacked extension, scans a local fixture page, verifies popup report rendering, and checks that disabling protection clears DOM annotations. Chromium integration CI run `49654331642` passed alongside the Node unit-test job.
+- Assessed source revision: `179ac0aed32e59ff33425a3ffd14b5be3375df04`.
 
 ## Remaining Tier 4 gates
 1. Build a labeled, independently sourced phishing/benign corpus and calibrate false-positive/false-negative rates. Do not tune thresholds from anecdotal samples.
 2. Complete a privacy review of page URL handling, extension permissions, local storage and optional remote reputation disclosure.
-3. Add real-browser integration tests for Chromium and Firefox, including service-worker suspension, permission changes, content-script injection and update behavior. The current VM harness is not a browser certification.
+3. Extend browser qualification to Firefox, Chromium service-worker suspension/restart, permission changes, extension updates, navigation races and multi-tab behavior. The current Chromium smoke test is a component-level lab check, not browser certification.
 4. Add reproducible packaging, signed releases, dependency/SBOM checks and rollback guidance.
 5. Add an incident/reporting process for false positives, malicious pages and reputation-provider outages.
 
