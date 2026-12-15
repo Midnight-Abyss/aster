@@ -178,7 +178,7 @@ test("opt-in remote lookup sends only a normalized hostname", async () => {
       request = { url, options };
       return {
         ok: true,
-        json: async () => ({ verdict: "suspicious", confidence: 0.8, source: "feed-a" })
+        text: async () => JSON.stringify({ verdict: "suspicious", confidence: 0.8, source: "feed-a" })
       };
     }
   });
@@ -193,7 +193,7 @@ test("opt-in remote lookup sends only a normalized hostname", async () => {
 test("remote reputation rejects insecure endpoints and malformed provider responses", async () => {
   const fetchImpl = async () => ({
     ok: true,
-    json: async () => ({ verdict: "malicious", confidence: 4, source: "feed-a" })
+    text: async () => JSON.stringify({ verdict: "malicious", confidence: 4, source: "feed-a" })
   });
   await assert.rejects(lookupRemoteReputation({
     hostname: "example.com", endpoint: "http://reputation.example/api",
@@ -279,10 +279,27 @@ test("remote reputation canonicalizes a DNS root-dot hostname", async () => {
       requestBody = JSON.parse(options.body);
       return {
         ok: true,
-        json: async () => ({ verdict: "clean", confidence: 0.99, source: "test-feed" })
+        text: async () => JSON.stringify({ verdict: "clean", confidence: 0.99, source: "test-feed" })
       };
     }
   });
   assert.deepEqual(requestBody, { hostname: "example.com" });
   assert.equal(result.status, "ok");
+});
+
+
+test("remote reputation rejects oversized provider response bodies before JSON parsing", async () => {
+  await assert.rejects(
+    lookupRemoteReputation({
+      hostname: "example.com",
+      endpoint: "https://reputation.example/api",
+      enabled: true,
+      trustedEndpointOrigins: ["https://reputation.example"],
+      fetchImpl: async () => ({
+        ok: true,
+        text: async () => " ".repeat(16385)
+      })
+    }),
+    /16 KiB limit/
+  );
 });
