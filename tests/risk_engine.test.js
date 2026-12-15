@@ -385,3 +385,9 @@ test("remote reputation reader cancels immediately when one chunk exceeds the by
   assert.equal(reads, 1);
   assert.equal(cancelled, true);
 });
+
+
+test("URL analysis rejects non-string and oversized href inputs before parsing", () => {
+  assert.equal(analyzeUrl("x".repeat(16385)), null);
+  assert.equal(analyzeUrl({ toString() { throw new Error("must not coerce"); } }), null);
+});
