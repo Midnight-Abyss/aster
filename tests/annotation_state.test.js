@@ -33,3 +33,21 @@ test("restoring an unannotated anchor is a no-op", () => {
   assert.equal(restoreOriginalTitle(anchor), false);
   assert.equal(anchor.getAttribute('title'), 'Untouched');
 });
+
+test("empty title attributes are restored as present and empty", () => {
+  const anchor = new FakeAnchor("");
+  assert.equal(rememberOriginalTitle(anchor), "");
+  anchor.setAttribute("title", "PhishShield: high risk");
+  assert.equal(restoreOriginalTitle(anchor), true);
+  assert.equal(anchor.hasAttribute("title"), true);
+  assert.equal(anchor.getAttribute("title"), "");
+  assert.equal(anchor.hasAttribute("data-phishshield-original-title"), false);
+  assert.equal(anchor.hasAttribute("data-phishshield-original-title-present"), false);
+});
+
+test("legacy annotation markers retain absent-title restoration behavior", () => {
+  const anchor = new FakeAnchor("PhishShield annotation");
+  anchor.setAttribute("data-phishshield-original-title", "");
+  assert.equal(restoreOriginalTitle(anchor), true);
+  assert.equal(anchor.hasAttribute("title"), false);
+});
