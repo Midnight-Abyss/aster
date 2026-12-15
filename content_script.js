@@ -80,8 +80,13 @@
   }
 
   function scheduleScan() {
-    if (scanTimer) clearTimeout(scanTimer);
-    scanTimer = setTimeout(scanPage, 250);
+    // Coalesce mutations without resetting the deadline. A continuous stream
+    // of DOM changes must not postpone scanning forever or churn timers.
+    if (scanTimer !== null) return;
+    scanTimer = setTimeout(() => {
+      scanTimer = null;
+      scanPage();
+    }, 250);
   }
 
   chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
