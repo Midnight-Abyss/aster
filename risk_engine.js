@@ -198,6 +198,36 @@
     return { score, level, reasons, hostname: host };
   }
 
+  async function readBoundedResponseBody(response, maxBytes) {
+    const reader = response.body.getReader();
+    const chunks = [];
+    let totalBytes = 0;
+    try {
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        if (!(value instanceof Uint8Array)) {
+          throw new TypeError("Remote reputation response body is not a byte stream");
+        }
+        totalBytes += value.byteLength;
+        if (totalBytes > maxBytes) {
+          try { await reader.cancel(); } catch (_) { /* preserve the size-limit error */ }
+          throw new Error("Remote reputation provider response exceeds the 16 KiB limit");
+        }
+        chunks.push(value);
+      }
+    } finally {
+      reader.releaseLock();
+    }
+    const bytes = new Uint8Array(totalBytes);
+    let offset = 0;
+    for (const chunk of chunks) {
+      bytes.set(chunk, offset);
+      offset += chunk.byteLength;
+    }
+    return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  }
+
   async function lookupRemoteReputation({
     hostname,
     endpoint,
@@ -252,13 +282,10 @@
       signal: AbortSignal.timeout(5000),
       body: JSON.stringify({ hostname: normalizedHost })
     });
-    if (!response || response.ok !== true || typeof response.text !== "function") {
+    if (!response || response.ok !== true || !response.body || typeof response.body.getReader !== "function") {
       throw new Error("Remote reputation provider returned an unsuccessful response");
     }
-    const responseBody = await response.text();
-    if (typeof responseBody !== "string" || new TextEncoder().encode(responseBody).byteLength > 16384) {
-      throw new Error("Remote reputation provider response exceeds the 16 KiB limit");
-    }
+    const responseBody = await readBoundedResponseBody(response, 16384);
     let result;
     try {
       result = JSON.parse(responseBody);
