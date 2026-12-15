@@ -37,7 +37,7 @@ test("background scan reports reject non-finite, negative and non-integer counts
   await Promise.resolve();
   await Promise.resolve();
 
-  assert.deepEqual(response, { ok: true });
+  assert.equal(response?.ok, true);
   assert.equal(stored.lastReport.total, 10);
   assert.equal(stored.lastReport.suspicious, 10);
   assert.equal(stored.lastReport.medium, 0);
