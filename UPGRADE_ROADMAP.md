@@ -127,3 +127,11 @@ A project-specific alternatives matrix and prioritized, non-linear implementatio
 - Malformed JSON and schema-invalid payloads fail closed; existing endpoint-origin pinning, HTTPS-only transport, redirect rejection and timeout remain in place.
 - Added a regression proving oversized response bodies are rejected before parsing.
 - This is a response-resource bound, not provider authenticity or reputation accuracy validation. Provider trust and freshness governance remain open.
+
+
+## Implementation update — 2026-12-15 (stream-bounded remote reputation responses)
+
+- Replaced response.text() buffering with a streaming byte reader that enforces the 16 KiB ceiling while data is consumed, cancels the reader immediately when the ceiling is crossed, and decodes UTF-8 strictly before JSON parsing.
+- The adapter now rejects response objects without a readable byte stream rather than falling back to an unbounded body read.
+- Updated provider mocks to exercise the streaming interface, including oversized-body rejection.
+- Boundary: a browser/runtime may allocate an individual stream chunk before application code can inspect its size; the adapter prevents accumulation of an oversized complete response. Provider authenticity and reputation accuracy remain independent release gates.
