@@ -11,7 +11,7 @@ const server = createServer((_request, response) => {
     <html><head><title>PhishShield browser lab</title></head>
     <body>
       <a href="https://example.org/">ordinary link</a>
-      <a href="https://bit.ly/security-lab-fixture">shortened link fixture</a>
+      <a href="https://paypal.example.net/security-lab-fixture">shortened link fixture</a>
     </body></html>`);
 });
 
