@@ -353,3 +353,35 @@ test("remote reputation reader cancels an endless zero-byte chunk stream", async
   assert.equal(reads, 4097);
   assert.equal(cancelled, true);
 });
+
+
+test("remote reputation reader cancels immediately when one chunk exceeds the byte ceiling", async () => {
+  let reads = 0;
+  let cancelled = false;
+  await assert.rejects(
+    lookupRemoteReputation({
+      hostname: "example.com",
+      endpoint: "https://reputation.example/api/check",
+      enabled: true,
+      trustedEndpointOrigins: ["https://reputation.example"],
+      fetchImpl: async () => ({
+        ok: true,
+        body: {
+          getReader() {
+            return {
+              async read() {
+                reads += 1;
+                return { done: false, value: new Uint8Array(16385) };
+              },
+              async cancel() { cancelled = true; },
+              releaseLock() {}
+            };
+          }
+        }
+      })
+    }),
+    /16 KiB limit/
+  );
+  assert.equal(reads, 1);
+  assert.equal(cancelled, true);
+});
