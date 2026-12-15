@@ -2,8 +2,9 @@
   if (globalThis.__phishShieldInjected) return;
   globalThis.__phishShieldInjected = true;
 
+  const MAX_LINKS_PER_SCAN = 5000;
   let enabled = true;
-  let lastReport = { total: 0, suspicious: 0, medium: 0, high: 0 };
+  let lastReport = { total: 0, suspicious: 0, medium: 0, high: 0, truncated: false };
   let scanTimer = null;
 
   function clearAnnotations() {
@@ -16,22 +17,27 @@
   function scanPage() {
     if (!enabled) {
       clearAnnotations();
-      lastReport = { total: 0, suspicious: 0, medium: 0, high: 0 };
+      lastReport = { total: 0, suspicious: 0, medium: 0, high: 0, truncated: false };
       return lastReport;
     }
 
-    const anchors = Array.from(document.querySelectorAll("a[href]"));
-    const report = { total: anchors.length, suspicious: 0, medium: 0, high: 0 };
+    // Clear the prior bounded result set so links outside the current first-N
+    // window cannot retain stale risk annotations after a DOM reorder.
+    clearAnnotations();
+    const anchors = document.querySelectorAll("a[href]");
+    const scannedCount = Math.min(anchors.length, MAX_LINKS_PER_SCAN);
+    const report = {
+      total: scannedCount,
+      suspicious: 0,
+      medium: 0,
+      high: 0,
+      truncated: anchors.length > scannedCount
+    };
 
-    for (const anchor of anchors) {
+    for (let index = 0; index < scannedCount; index += 1) {
+      const anchor = anchors[index];
       const result = globalThis.PhishShieldRiskEngine?.analyzeUrl(anchor.href, document.baseURI);
-      if (!result || result.level === "low") {
-        if (anchor.hasAttribute("data-phishshield-risk")) {
-          anchor.removeAttribute("data-phishshield-risk");
-          globalThis.PhishShieldAnnotationState?.restoreOriginalTitle(anchor);
-        }
-        continue;
-      }
+      if (!result || result.level === "low") continue;
 
       report.suspicious += 1;
       report[result.level] += 1;
