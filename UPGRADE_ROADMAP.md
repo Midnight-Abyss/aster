@@ -199,3 +199,11 @@ A project-specific alternatives matrix and prioritized, non-linear implementatio
 - Annotation cleanup now tracks only anchors annotated by the previous bounded scan, limiting cleanup work to at most the bounded finding set instead of querying the entire document again.
 - Added a sparse-anchor regression proving DOM traversal stops at the node budget and marks the report truncated.
 - This bounds visited DOM elements and retained annotations, not browser-engine costs for DOM mutation delivery or the CPU cost of an individual URL analysis.
+
+
+## Implementation update — 2026-12-15 (raw Unicode URL normalization parity)
+
+- Raw-authority inspection for mixed-script and confusable-brand detection now trims leading/trailing whitespace consistently with WHATWG `URL()` parsing.
+- Previously, URL parsing could accept outer whitespace while raw-authority extraction failed its absolute-URL match and fell back to the ASCII punycode hostname, losing the more specific Unicode risk signals.
+- Added a regression for a mixed-script, brand-confusable hostname surrounded by leading/trailing whitespace.
+- The existing punycode indicator remained present; this correction restores the additional signals rather than changing URL acceptance or fetching behavior.
