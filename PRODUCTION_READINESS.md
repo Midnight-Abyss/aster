@@ -6,7 +6,7 @@
 ## What is established
 - Local URL analysis is the primary risk signal; findings are explainable indicators, not a verdict that a site is malicious.
 - Optional remote reputation lookup is disabled unless explicitly enabled and constrained to a configured trusted HTTPS origin.
-- Current branch head: `232750286ffc29186f238d8f87f15c01ec0c8388`.
+- Current branch head: `f618b7eb052a016b8370a40d6729b66cf0c3f910`.
 
 ## Remaining Tier 4 gates
 1. Build a labeled, independently sourced phishing/benign corpus and calibrate false-positive/false-negative rates. Do not tune thresholds from anecdotal samples.
