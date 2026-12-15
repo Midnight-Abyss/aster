@@ -181,3 +181,12 @@ A project-specific alternatives matrix and prioritized, non-linear implementatio
 - URL analysis now rejects non-string href inputs and strings longer than 16 KiB before constructing a URL or recursively inspecting redirect parameters.
 - Added regressions proving oversized and coercion-capable non-string inputs are rejected before parsing.
 - This bounds per-link parsing input; it does not cap the number of links on a page or replace browser-level performance profiling.
+
+
+## Implementation update — 2026-12-15 (bounded page-link analysis)
+
+- The content script now analyzes at most 5,000 links per page scan, preventing a page with an extreme number of anchors from triggering unbounded per-link URL analysis on every mutation-triggered rescan.
+- The report records the number actually scanned and an explicit truncation flag; the popup tells the operator when additional links were not inspected.
+- Previous PhishShield annotations are cleared before each bounded pass so links outside the current first-5,000 window do not retain stale risk markers after DOM reordering.
+- Added regressions for the scan ceiling, truncation reporting and persistence of the truncation indicator.
+- Boundary: `querySelectorAll` still creates a static NodeList for matching anchors, and mutation-observer scheduling remains debounce-based. This caps analysis work, not the browser's DOM-query allocation or all page-level CPU/memory costs.
