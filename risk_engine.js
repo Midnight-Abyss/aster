@@ -59,7 +59,11 @@
   }
 
   function rawHostname(input, url) {
-    const match = String(input).match(/^[a-z][a-z0-9+.-]*:\/\/([^/?#]*)/i);
+    // WHATWG URL parsing ignores leading/trailing ASCII whitespace. Apply the
+    // same outer trimming before extracting the original Unicode authority,
+    // otherwise those inputs fall back to the punycoded hostname and lose the
+    // more specific confusable-brand signal.
+    const match = String(input).trim().match(/^[a-z][a-z0-9+.-]*:\/\/([^/?#]*)/i);
     if (!match) return normalizeRawHostname(url.hostname);
     let authority = match[1];
     const at = authority.lastIndexOf("@");
@@ -86,7 +90,8 @@
   function hasMixedScriptUnicodeHost(input, url) {
     // Browser URL parsing converts Unicode labels to ASCII punycode. Inspect
     // the original absolute URL authority before that conversion occurs.
-    const match = String(input).match(/^[a-z][a-z0-9+.-]*:\/\/([^/?#]*)/i);
+    // Match the outer-whitespace normalization performed by URL().
+    const match = String(input).trim().match(/^[a-z][a-z0-9+.-]*:\/\/([^/?#]*)/i);
     let authority = match ? match[1] : url.hostname;
     const at = authority.lastIndexOf("@");
     if (at >= 0) authority = authority.slice(at + 1);
