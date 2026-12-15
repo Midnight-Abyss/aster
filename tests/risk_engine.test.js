@@ -2,6 +2,24 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const { analyzeUrl, lookupRemoteReputation } = require("../risk_engine.js");
 
+function streamBody(text) {
+  const bytes = new TextEncoder().encode(text);
+  let delivered = false;
+  return {
+    getReader() {
+      return {
+        async read() {
+          if (delivered) return { done: true };
+          delivered = true;
+          return { done: false, value: bytes };
+        },
+        async cancel() { delivered = true; },
+        releaseLock() {}
+      };
+    }
+  };
+}
+
 test("ordinary HTTPS URL receives low risk", () => {
   const result = analyzeUrl("https://docs.example.com/page");
   assert.equal(result.level, "low");
@@ -178,7 +196,7 @@ test("opt-in remote lookup sends only a normalized hostname", async () => {
       request = { url, options };
       return {
         ok: true,
-        text: async () => JSON.stringify({ verdict: "suspicious", confidence: 0.8, source: "feed-a" })
+        body: streamBody(JSON.stringify({ verdict: "suspicious", confidence: 0.8, source: "feed-a" }))
       };
     }
   });
@@ -193,7 +211,7 @@ test("opt-in remote lookup sends only a normalized hostname", async () => {
 test("remote reputation rejects insecure endpoints and malformed provider responses", async () => {
   const fetchImpl = async () => ({
     ok: true,
-    text: async () => JSON.stringify({ verdict: "malicious", confidence: 4, source: "feed-a" })
+    body: streamBody(JSON.stringify({ verdict: "malicious", confidence: 4, source: "feed-a" }))
   });
   await assert.rejects(lookupRemoteReputation({
     hostname: "example.com", endpoint: "http://reputation.example/api",
@@ -279,7 +297,7 @@ test("remote reputation canonicalizes a DNS root-dot hostname", async () => {
       requestBody = JSON.parse(options.body);
       return {
         ok: true,
-        text: async () => JSON.stringify({ verdict: "clean", confidence: 0.99, source: "test-feed" })
+        body: streamBody(JSON.stringify({ verdict: "clean", confidence: 0.99, source: "test-feed" }))
       };
     }
   });
@@ -297,7 +315,7 @@ test("remote reputation rejects oversized provider response bodies before JSON p
       trustedEndpointOrigins: ["https://reputation.example"],
       fetchImpl: async () => ({
         ok: true,
-        text: async () => " ".repeat(16385)
+        body: streamBody(" ".repeat(16385))
       })
     }),
     /16 KiB limit/
