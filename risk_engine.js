@@ -202,20 +202,27 @@
     const reader = response.body.getReader();
     const chunks = [];
     let totalBytes = 0;
+    let chunkCount = 0;
     try {
       while (true) {
         const { done, value } = await reader.read();
         if (done) break;
+        chunkCount += 1;
+        if (chunkCount > 4096) {
+          throw new Error("Remote reputation provider response exceeds the chunk-count limit");
+        }
         if (!(value instanceof Uint8Array)) {
           throw new TypeError("Remote reputation response body is not a byte stream");
         }
         totalBytes += value.byteLength;
         if (totalBytes > maxBytes) {
-          try { await reader.cancel(); } catch (_) { /* preserve the size-limit error */ }
           throw new Error("Remote reputation provider response exceeds the 16 KiB limit");
         }
         chunks.push(value);
       }
+    } catch (error) {
+      try { await reader.cancel(); } catch (_) { /* preserve the original read or validation error */ }
+      throw error;
     } finally {
       reader.releaseLock();
     }
