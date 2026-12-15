@@ -252,10 +252,19 @@
       signal: AbortSignal.timeout(5000),
       body: JSON.stringify({ hostname: normalizedHost })
     });
-    if (!response || response.ok !== true || typeof response.json !== "function") {
+    if (!response || response.ok !== true || typeof response.text !== "function") {
       throw new Error("Remote reputation provider returned an unsuccessful response");
     }
-    const result = await response.json();
+    const responseBody = await response.text();
+    if (typeof responseBody !== "string" || new TextEncoder().encode(responseBody).byteLength > 16384) {
+      throw new Error("Remote reputation provider response exceeds the 16 KiB limit");
+    }
+    let result;
+    try {
+      result = JSON.parse(responseBody);
+    } catch (_) {
+      throw new TypeError("Remote reputation response failed schema validation");
+    }
     if (
       !result ||
       !["clean", "suspicious", "malicious", "unknown"].includes(result.verdict) ||
