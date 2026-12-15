@@ -174,3 +174,10 @@ A project-specific alternatives matrix and prioritized, non-linear implementatio
 - Added a regression that supplies one response chunk larger than the 16 KiB body ceiling and verifies the reader rejects it after the first read, cancels the stream, and does not request another chunk.
 - The retained response data remains bounded by the configured ceiling and chunk-count limit.
 - Limitation: the Fetch stream implementation allocates/delivers an individual chunk before application code can inspect its byte length. This guard prevents retaining or concatenating that oversized chunk, but cannot prevent the upstream stream source from allocating it before delivery.
+
+
+## Implementation update — 2026-12-15 (bounded URL analysis input)
+
+- URL analysis now rejects non-string href inputs and strings longer than 16 KiB before constructing a URL or recursively inspecting redirect parameters.
+- Added regressions proving oversized and coercion-capable non-string inputs are rejected before parsing.
+- This bounds per-link parsing input; it does not cap the number of links on a page or replace browser-level performance profiling.
