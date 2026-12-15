@@ -391,3 +391,15 @@ test("URL analysis rejects non-string and oversized href inputs before parsing",
   assert.equal(analyzeUrl("x".repeat(16385)), null);
   assert.equal(analyzeUrl({ toString() { throw new Error("must not coerce"); } }), null);
 });
+
+
+
+test("leading and trailing URL whitespace preserve raw Unicode confusable analysis", () => {
+  const result = analyzeUrl("  https://раураl.example/login  ");
+  assert.ok(
+    result.reasons.some((reason) => reason.includes("confusable form of a protected brand"))
+  );
+  assert.ok(
+    result.reasons.some((reason) => reason.includes("mixes Latin, Greek or Cyrillic"))
+  );
+});
