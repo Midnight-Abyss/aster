@@ -3,15 +3,18 @@
   globalThis.__phishShieldInjected = true;
 
   const MAX_LINKS_PER_SCAN = 5000;
+  const MAX_DOM_NODES_PER_SCAN = 100000;
+  const annotatedAnchors = new Set();
   let enabled = true;
   let lastReport = { total: 0, suspicious: 0, medium: 0, high: 0, truncated: false };
   let scanTimer = null;
 
   function clearAnnotations() {
-    document.querySelectorAll("a[data-phishshield-risk]").forEach((anchor) => {
+    for (const anchor of annotatedAnchors) {
       anchor.removeAttribute("data-phishshield-risk");
       globalThis.PhishShieldAnnotationState?.restoreOriginalTitle(anchor);
-    });
+    }
+    annotatedAnchors.clear();
   }
 
   function scanPage() {
@@ -24,27 +27,49 @@
     // Clear the prior bounded result set so links outside the current first-N
     // window cannot retain stale risk annotations after a DOM reorder.
     clearAnnotations();
-    const anchors = document.querySelectorAll("a[href]");
-    const scannedCount = Math.min(anchors.length, MAX_LINKS_PER_SCAN);
     const report = {
-      total: scannedCount,
+      total: 0,
       suspicious: 0,
       medium: 0,
       high: 0,
-      truncated: anchors.length > scannedCount
+      truncated: false
     };
+    const root = document.documentElement;
+    if (root && typeof document.createTreeWalker === "function") {
+      const walker = document.createTreeWalker(
+        root,
+        globalThis.NodeFilter?.SHOW_ELEMENT ?? 1
+      );
+      let visitedNodes = 0;
+      while (true) {
+        if (visitedNodes >= MAX_DOM_NODES_PER_SCAN) {
+          report.truncated = walker.nextNode() !== null;
+          break;
+        }
+        const node = walker.nextNode();
+        if (!node) break;
+        visitedNodes += 1;
+        if (node.tagName !== "A" || !node.hasAttribute("href")) continue;
+        if (report.total >= MAX_LINKS_PER_SCAN) {
+          report.truncated = true;
+          break;
+        }
 
-    for (let index = 0; index < scannedCount; index += 1) {
-      const anchor = anchors[index];
-      const result = globalThis.PhishShieldRiskEngine?.analyzeUrl(anchor.href, document.baseURI);
-      if (!result || result.level === "low") continue;
+        report.total += 1;
+        const anchor = node;
+        const result = globalThis.PhishShieldRiskEngine?.analyzeUrl(anchor.href, document.baseURI);
+        if (!result || result.level === "low") continue;
 
-      report.suspicious += 1;
-      report[result.level] += 1;
-      const originalTitle = globalThis.PhishShieldAnnotationState?.rememberOriginalTitle(anchor) || "";
-      anchor.dataset.phishshieldRisk = result.level;
-      const reasons = result.reasons.join("; ");
-      anchor.title = `${originalTitle ? originalTitle + " | " : ""}PhishShield: ${result.level} risk (${result.score}/100). ${reasons}`;
+        report.suspicious += 1;
+        if (result.level === "medium" || result.level === "high") {
+          report[result.level] += 1;
+        }
+        const originalTitle = globalThis.PhishShieldAnnotationState?.rememberOriginalTitle(anchor) || "";
+        anchor.dataset.phishshieldRisk = result.level;
+        annotatedAnchors.add(anchor);
+        const reasons = Array.isArray(result.reasons) ? result.reasons.join("; ") : "";
+        anchor.title = `${originalTitle ? originalTitle + " | " : ""}PhishShield: ${result.level} risk (${result.score}/100). ${reasons}`;
+      }
     }
 
     lastReport = report;
