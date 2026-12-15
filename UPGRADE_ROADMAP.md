@@ -152,3 +152,10 @@ A project-specific alternatives matrix and prioritized, non-linear implementatio
 - Attribute observation is filtered to `href`, so PhishShield's own title and risk-marker updates do not trigger observer feedback loops.
 - Added a Node-based regression test that executes the content script with a controlled browser-API harness and verifies the observer configuration.
 - This does not add URL telemetry or network access; scanning remains local. Very large pages and high-frequency DOM mutation performance still require dedicated browser profiling.
+
+## Implementation update — 2026-12-15 (annotation title fidelity)
+
+- Preserved the distinction between an absent anchor title attribute and a present-but-empty title attribute when applying and removing risk annotations.
+- Added a separate presence marker so restoration can reproduce the original DOM attribute state exactly.
+- Kept backward compatibility with annotations created before the presence marker existed.
+- Added regression coverage for absent, empty, non-empty, repeated, and legacy annotation states.
