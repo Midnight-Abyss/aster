@@ -1,4 +1,4 @@
-# Aster (PhishShield)
+# Aster
 
 A local-first Manifest V3 browser extension for explainable phishing-risk indicators.
 
