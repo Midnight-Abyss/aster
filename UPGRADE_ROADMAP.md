@@ -119,3 +119,11 @@ A project-specific alternatives matrix and prioritized, non-linear implementatio
 
 - Fixed the remote reputation hostname canonicalizer to strip a literal DNS root dot. The prior over-escaped regular expression did not match the trailing dot, so fully qualified names could be forwarded in a non-canonical form.
 - Added a regression test proving `Example.COM.` is sent to the explicitly trusted provider as `example.com`. No DNS resolution or network trust expansion is introduced.
+
+
+## Remote reputation response bounds (2026-12-15)
+
+- Remote reputation responses are now read as text and bounded to 16 KiB before JSON parsing, preventing untrusted provider responses from being parsed without a size limit.
+- Malformed JSON and schema-invalid payloads fail closed; existing endpoint-origin pinning, HTTPS-only transport, redirect rejection and timeout remain in place.
+- Added a regression proving oversized response bodies are rejected before parsing.
+- This is a response-resource bound, not provider authenticity or reputation accuracy validation. Provider trust and freshness governance remain open.
