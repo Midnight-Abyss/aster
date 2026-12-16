@@ -63,12 +63,31 @@ try {
     target.url.startsWith(`chrome-extension://${extensionId}/`)
   );
   assert.ok(workerTarget, "MV3 service-worker target must be discoverable");
-  const restartedWorkerPromise = context.waitForEvent("serviceworker", { timeout: 10000 });
   await cdp.send("Target.closeTarget", { targetId: workerTarget.targetId });
+  let stopped = false;
+  for (let attempt = 0; attempt < 50; attempt += 1) {
+    const { targetInfos: currentTargets } = await cdp.send("Target.getTargets");
+    if (!currentTargets.some((target) => target.targetId === workerTarget.targetId)) {
+      stopped = true;
+      break;
+    }
+    await page.waitForTimeout(100);
+  }
+  assert.ok(stopped, "MV3 service-worker target must stop before restart validation");
+
   await page.reload();
-  const restartedWorker = await restartedWorkerPromise;
+  let restartedTarget = null;
+  for (let attempt = 0; attempt < 50; attempt += 1) {
+    const { targetInfos: currentTargets } = await cdp.send("Target.getTargets");
+    restartedTarget = currentTargets.find((target) =>
+      target.type === "service_worker" &&
+      target.url.startsWith(`chrome-extension://${extensionId}/`)
+    );
+    if (restartedTarget) break;
+    await page.waitForTimeout(100);
+  }
   await cdp.detach();
-  assert.equal(new URL(restartedWorker.url()).host, extensionId);
+  assert.ok(restartedTarget, "content-script messaging must restart the MV3 worker");
 
   const popup = await context.newPage();
   await popup.goto(`chrome-extension://${extensionId}/popup.html`);
