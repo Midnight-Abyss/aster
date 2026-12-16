@@ -54,12 +54,20 @@ try {
     document.querySelectorAll('a[data-phishshield-risk]').length > 0
   );
 
-  // Force the MV3 worker to stop, then reload a fixture tab. The content
-  // script's report message must wake a fresh worker without losing state.
+  // Stop the MV3 service-worker target through CDP, then reload a fixture
+  // tab. Its content-script report must wake a fresh worker.
+  const cdp = await context.newCDPSession(page);
+  const { targetInfos } = await cdp.send("Target.getTargets");
+  const workerTarget = targetInfos.find((target) =>
+    target.type === "service_worker" &&
+    target.url.startsWith(`chrome-extension://${extensionId}/`)
+  );
+  assert.ok(workerTarget, "MV3 service-worker target must be discoverable");
   const restartedWorkerPromise = context.waitForEvent("serviceworker", { timeout: 10000 });
-  await worker.evaluate(() => self.close());
+  await cdp.send("Target.closeTarget", { targetId: workerTarget.targetId });
   await page.reload();
   const restartedWorker = await restartedWorkerPromise;
+  await cdp.detach();
   assert.equal(new URL(restartedWorker.url()).host, extensionId);
 
   const popup = await context.newPage();
