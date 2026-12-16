@@ -54,6 +54,14 @@ try {
     document.querySelectorAll('a[data-phishshield-risk]').length > 0
   );
 
+  // Force the MV3 worker to stop, then reload a fixture tab. The content
+  // script's report message must wake a fresh worker without losing state.
+  const restartedWorkerPromise = context.waitForEvent("serviceworker", { timeout: 10000 });
+  await worker.evaluate(() => self.close());
+  await page.reload();
+  const restartedWorker = await restartedWorkerPromise;
+  assert.equal(new URL(restartedWorker.url()).host, extensionId);
+
   const popup = await context.newPage();
   await popup.goto(`chrome-extension://${extensionId}/popup.html`);
   await popup.waitForFunction(
