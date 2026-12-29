@@ -34,7 +34,13 @@ node --check popup.js
 node --test tests/*.test.js
 ```
 
-GitHub Actions runs the same syntax checks and unit tests on pushes to `main`.
+GitHub Actions runs the same syntax checks and unit tests on pushes to `main`, plus a real Chromium smoke test. To run that test locally (Linux, needs `xvfb`):
+
+```bash
+npm install --no-save playwright@1.57.0
+npx playwright install chromium
+xvfb-run -a node browser-tests/extension-smoke.mjs
+```
 
 ## Risk model
 

@@ -11,6 +11,11 @@
 - Real Chromium Manifest V3 integration now loads the unpacked extension, scans local fixture pages in two tabs, verifies popup report rendering, and checks that disabling protection clears DOM annotations in both tabs. Chromium integration CI run `49654331642` passed alongside the Node unit-test job. The smoke harness now also opens a second fixture tab and verifies annotation cleanup in both tabs; exact-head CI run `49660944965` passed both Chromium integration and Node unit tests. The Chromium harness now also stops the MV3 service-worker target through CDP, reloads a fixture tab, and verifies that content-script messaging wakes a fresh worker; exact-head CI run `49739583781` passed. The smoke harness terminates the MV3 service-worker target through CDP, reloads a fixture tab and confirms that the content-script report wakes a new worker.
 - Assessed source revision: `179ac0aed32e59ff33425a3ffd14b5be3375df04`.
 
+## Local laboratory verification (2026-12-30, Node 24.21)
+- Syntax checks and 55 unit tests passed with networking disabled; no source changes were needed.
+- The Chromium extension smoke test passed with Playwright 1.57.0.
+- Not verified: Edge, Firefox, packaged or store installation.
+
 ## Remaining Tier 4 gates
 1. Build a labeled, independently sourced phishing/benign corpus and calibrate false-positive/false-negative rates. Do not tune thresholds from anecdotal samples.
 2. Complete a privacy review of page URL handling, extension permissions, local storage and optional remote reputation disclosure.
